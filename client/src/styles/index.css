@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  --ground: #f4f5f1;
+  --card: #ffffff;
+  --line: #e2e4de;
+  --ink: #14171a;
+  --muted: #5b6168;
+  --danger: #b42318;
+  --focus: #0f7b5f;
+  --break: #b45309;
+  --action: #4338ca;
+  --focus-tint: #e3f3ec;
+  --focus-tint-text: #0b5e48;
+  --break-tint: #fbefd9;
+  --break-tint-text: #8a3f06;
+  --action-tint: #ecebfb;
+  --action-tint-text: #3730a3;
+  --input-border: #8a9088;
+}
+
+[data-theme="dark"] {
+  --ground: #0e1311;
+  --card: #161c19;
+  --line: #2a322e;
+  --ink: #e8ece9;
+  --muted: #9aa5a0;
+  --danger: #f97066;
+  --focus: #3dd6a3;
+  --break: #f2a93b;
+  --action: #8f8af2;
+  --focus-tint: #12332a;
+  --focus-tint-text: #7be5c2;
+  --break-tint: #3a2a10;
+  --break-tint-text: #f5c77e;
+  --action-tint: #25244a;
+  --action-tint-text: #b8b5f7;
+  --input-border: #6b756f;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-danger: var(--danger);
+  --color-focus: var(--focus);
+  --color-break: var(--break);
+  --color-action: var(--action);
+  --color-focus-tint: var(--focus-tint);
+  --color-focus-tint-text: var(--focus-tint-text);
+  --color-break-tint: var(--break-tint);
+  --color-break-tint-text: var(--break-tint-text);
+  --color-action-tint: var(--action-tint);
+  --color-action-tint-text: var(--action-tint-text);
+  --color-input-border: var(--input-border);
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --radius-button: 10px;
+  --radius-card: 14px;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}

@@ -1,0 +1,33 @@
+import http from "node:http";
+import { app } from "./app";
+import { env } from "./config/env";
+import { connectDb, disconnectDb } from "./config/db";
+import { logger } from "./utils/logger";
+
+async function start(): Promise<void> {
+  await connectDb();
+
+  const server = http.createServer(app);
+  server.listen(env.PORT, () => {
+    logger.info(`Server running on port ${env.PORT}`);
+  });
+
+  const shutdown = (signal: string) => {
+    logger.info(`${signal} received, shutting down`);
+    server.close(async () => {
+      await disconnectDb();
+      process.exit(0);
+    });
+  };
+
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
+}
+
+start().catch((err: unknown) => {
+  logger.error(
+    { reason: err instanceof Error ? err.message : String(err) },
+    "Failed to start server",
+  );
+  process.exit(1);
+});
