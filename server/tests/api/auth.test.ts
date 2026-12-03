@@ -1,6 +1,14 @@
 import jwt from "jsonwebtoken";
 import request from "supertest";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { app } from "../../src/app";
 import { env } from "../../src/config/env";
 import { RefreshToken } from "../../src/models/RefreshToken";
@@ -65,7 +73,7 @@ describe("POST /auth/signup", () => {
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe("VALIDATION_ERROR");
     expect(res.body.error.details).toEqual([
-      { field: "confirmPassword", message: "Passwords match nahi karte" },
+      { field: "confirmPassword", message: "Passwords do not match" },
     ]);
   });
 
@@ -84,7 +92,10 @@ describe("POST /auth/signup", () => {
   it("treats email and username case-insensitively", async () => {
     await signup();
 
-    const res = await signup({ email: "RIZWAN@COLLEGE.EDU", username: "other_name" });
+    const res = await signup({
+      email: "RIZWAN@COLLEGE.EDU",
+      username: "other_name",
+    });
     expect(res.body.error.code).toBe("EMAIL_TAKEN");
   });
 
@@ -146,7 +157,9 @@ describe("refresh and logout", () => {
   it("rotates the refresh token and returns a new access token", async () => {
     const first = refreshCookieOf(await signup());
 
-    const res = await request(app).post("/api/v1/auth/refresh").set("Cookie", first);
+    const res = await request(app)
+      .post("/api/v1/auth/refresh")
+      .set("Cookie", first);
 
     expect(res.status).toBe(200);
     expect(res.body.data.accessToken).toEqual(expect.any(String));
@@ -167,11 +180,15 @@ describe("refresh and logout", () => {
       await request(app).post("/api/v1/auth/refresh").set("Cookie", first),
     );
 
-    const reuse = await request(app).post("/api/v1/auth/refresh").set("Cookie", first);
+    const reuse = await request(app)
+      .post("/api/v1/auth/refresh")
+      .set("Cookie", first);
     expect(reuse.status).toBe(401);
     expect(reuse.body.error.code).toBe("REFRESH_INVALID");
 
-    const afterReuse = await request(app).post("/api/v1/auth/refresh").set("Cookie", rotated);
+    const afterReuse = await request(app)
+      .post("/api/v1/auth/refresh")
+      .set("Cookie", rotated);
     expect(afterReuse.status).toBe(401);
     expect(await RefreshToken.countDocuments({ revokedAt: null })).toBe(0);
   });
@@ -184,17 +201,25 @@ describe("refresh and logout", () => {
       request(app).post("/api/v1/auth/refresh").set("Cookie", first),
     ]);
 
-    expect([a.status, b.status].filter((status) => status === 200)).toHaveLength(1);
+    expect(
+      [a.status, b.status].filter((status) => status === 200),
+    ).toHaveLength(1);
   });
 
   it("logout revokes the token, clears the cookie, and refresh then fails", async () => {
     const cookie = refreshCookieOf(await signup());
 
-    const out = await request(app).post("/api/v1/auth/logout").set("Cookie", cookie);
+    const out = await request(app)
+      .post("/api/v1/auth/logout")
+      .set("Cookie", cookie);
     expect(out.status).toBe(204);
-    expect((out.headers["set-cookie"] as unknown as string[])[0]).toContain("fn_refresh=;");
+    expect((out.headers["set-cookie"] as unknown as string[])[0]).toContain(
+      "fn_refresh=;",
+    );
 
-    const res = await request(app).post("/api/v1/auth/refresh").set("Cookie", cookie);
+    const res = await request(app)
+      .post("/api/v1/auth/refresh")
+      .set("Cookie", cookie);
     expect(res.status).toBe(401);
   });
 
@@ -213,7 +238,12 @@ describe("GET /users/me", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.data.user.email).toBe("rizwan@college.edu");
-    expect(res.body.data.limits).toEqual({ plan: "free", aiPerDay: 5, activeRooms: 3, notes: 50 });
+    expect(res.body.data.limits).toEqual({
+      plan: "free",
+      aiPerDay: 5,
+      activeRooms: 3,
+      notes: 50,
+    });
   });
 
   it("returns UNAUTHORIZED without a token and TOKEN_EXPIRED for an expired one", async () => {
@@ -254,7 +284,9 @@ describe("GET /auth/username-available", () => {
     const free = await request(app)
       .get("/api/v1/auth/username-available")
       .query({ u: "someone_new" });
-    const invalid = await request(app).get("/api/v1/auth/username-available").query({ u: "x" });
+    const invalid = await request(app)
+      .get("/api/v1/auth/username-available")
+      .query({ u: "x" });
 
     expect(taken.body.data.available).toBe(false);
     expect(free.body.data.available).toBe(true);

@@ -18,19 +18,19 @@ export const usernameSchema = z
 
 export const signupSchema = z
   .object({
-    name: z.string().trim().min(2, "Naam kam se kam 2 characters ka ho").max(50),
+    name: z.string().trim().min(2, "Name must be at least 2 characters long").max(50),
     username: usernameSchema,
-    email: z.string().trim().toLowerCase().email("Valid email daalo").max(254),
+    email: z.string().trim().toLowerCase().email("Valid email required").max(254),
     password: passwordSchema,
     confirmPassword: z.string(),
     securityQuestionId: z.enum(SECURITY_QUESTION_IDS),
-    securityAnswer: z.string().trim().min(2, "Jawab kam se kam 2 characters ka ho").max(60),
+    securityAnswer: z.string().trim().min(2, "Security answer must be at least 2 characters long").max(60),
     humanToken: z.string().min(1).max(2048),
   })
   .strict()
   .refine((value) => value.password === value.confirmPassword, {
     path: ["confirmPassword"],
-    message: "Passwords match nahi karte",
+    message: "Passwords do not match",
   });
 
 export const loginSchema = z
