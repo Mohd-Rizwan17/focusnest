@@ -6,8 +6,12 @@ import { usernameQuerySchema } from "../validators/auth";
 import { ApiError } from "../utils/ApiError";
 import { clearRefreshCookie, setRefreshCookie } from "../utils/cookies";
 
-const contextOf = (req: Request) => ({ ip: req.ip, userAgent: req.get("user-agent") });
-const refreshTokenOf = (req: Request): string | undefined => req.cookies?.[REFRESH_COOKIE_NAME];
+const contextOf = (req: Request) => ({
+  ip: req.ip,
+  userAgent: req.get("user-agent"),
+});
+const refreshTokenOf = (req: Request): string | undefined =>
+  req.cookies?.[REFRESH_COOKIE_NAME];
 
 export const signup: RequestHandler = async (req, res) => {
   const { user, accessToken, refreshToken } = await authService.signup(
@@ -36,7 +40,8 @@ export const refresh: RequestHandler = async (req, res) => {
     setRefreshCookie(res, refreshToken);
     res.json({ success: true, data: { user, accessToken } });
   } catch (err) {
-    if (err instanceof ApiError && err.code === "REFRESH_INVALID") clearRefreshCookie(res);
+    if (err instanceof ApiError && err.code === "REFRESH_INVALID")
+      clearRefreshCookie(res);
     throw err;
   }
 };
@@ -49,5 +54,8 @@ export const logout: RequestHandler = async (req, res) => {
 
 export const usernameAvailable: RequestHandler = async (req, res) => {
   const { u } = usernameQuerySchema.parse(req.query);
-  res.json({ success: true, data: { available: await authService.isUsernameAvailable(u) } });
+  res.json({
+    success: true,
+    data: { available: await authService.isUsernameAvailable(u) },
+  });
 };

@@ -4,7 +4,10 @@ import { logger } from "../utils/logger";
 const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 let warnedAboutMissingKey = false;
 
-export async function verifyHumanToken(token: string, ip?: string): Promise<boolean> {
+export async function verifyHumanToken(
+  token: string,
+  ip?: string,
+): Promise<boolean> {
   if (!env.TURNSTILE_SECRET_KEY) {
     if (!warnedAboutMissingKey) {
       logger.warn(
@@ -15,7 +18,10 @@ export async function verifyHumanToken(token: string, ip?: string): Promise<bool
     return true;
   }
 
-  const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token });
+  const body = new URLSearchParams({
+    secret: env.TURNSTILE_SECRET_KEY,
+    response: token,
+  });
   if (ip) body.set("remoteip", ip);
 
   try {

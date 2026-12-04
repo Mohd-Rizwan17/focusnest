@@ -16,7 +16,9 @@ export function signAccessToken(userId: string): string {
 
 export function verifyAccessToken(token: string): string {
   try {
-    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET, { algorithms: [ALGORITHM] });
+    const payload = jwt.verify(token, env.JWT_ACCESS_SECRET, {
+      algorithms: [ALGORITHM],
+    });
     if (typeof payload === "string" || typeof payload.sub !== "string") {
       throw new ApiError(401, "UNAUTHORIZED", "Invalid token");
     }
@@ -31,16 +33,25 @@ export function verifyAccessToken(token: string): string {
 }
 
 export function signRefreshToken(userId: string, family: string): string {
-  return jwt.sign({ fam: family, jti: crypto.randomUUID() }, env.JWT_REFRESH_SECRET, {
-    subject: userId,
-    expiresIn: REFRESH_TTL_SECONDS,
-    algorithm: ALGORITHM,
-  });
+  return jwt.sign(
+    { fam: family, jti: crypto.randomUUID() },
+    env.JWT_REFRESH_SECRET,
+    {
+      subject: userId,
+      expiresIn: REFRESH_TTL_SECONDS,
+      algorithm: ALGORITHM,
+    },
+  );
 }
 
-export function verifyRefreshToken(token: string): { userId: string; family: string } {
+export function verifyRefreshToken(token: string): {
+  userId: string;
+  family: string;
+} {
   try {
-    const payload = jwt.verify(token, env.JWT_REFRESH_SECRET, { algorithms: [ALGORITHM] });
+    const payload = jwt.verify(token, env.JWT_REFRESH_SECRET, {
+      algorithms: [ALGORITHM],
+    });
     if (
       typeof payload === "string" ||
       typeof payload.sub !== "string" ||
@@ -54,4 +65,5 @@ export function verifyRefreshToken(token: string): { userId: string; family: str
   }
 }
 
-export const hashToken = (token: string) => crypto.createHash("sha256").update(token).digest("hex");
+export const hashToken = (token: string) =>
+  crypto.createHash("sha256").update(token).digest("hex");

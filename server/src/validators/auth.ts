@@ -4,7 +4,10 @@ import { SECURITY_QUESTION_IDS } from "../config/securityQuestions";
 
 const passwordSchema = z
   .string()
-  .min(PASSWORD_MIN_LENGTH, `Password kam se kam ${PASSWORD_MIN_LENGTH} characters ka ho`)
+  .min(
+    PASSWORD_MIN_LENGTH,
+    `Password kam se kam ${PASSWORD_MIN_LENGTH} characters ka ho`,
+  )
   .refine(
     (value) => Buffer.byteLength(value, "utf8") <= PASSWORD_MAX_BYTES,
     `Password ${PASSWORD_MAX_BYTES} bytes se zyada nahi ho sakta`,
@@ -14,17 +17,33 @@ export const usernameSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .regex(/^[a-z0-9_]{3,20}$/, "Username 3 se 20 characters ka ho (a-z, 0-9, _)");
+  .regex(
+    /^[a-z0-9_]{3,20}$/,
+    "Username 3 se 20 characters ka ho (a-z, 0-9, _)",
+  );
 
 export const signupSchema = z
   .object({
-    name: z.string().trim().min(2, "Name must be at least 2 characters long").max(50),
+    name: z
+      .string()
+      .trim()
+      .min(2, "Name must be at least 2 characters long")
+      .max(50),
     username: usernameSchema,
-    email: z.string().trim().toLowerCase().email("Valid email required").max(254),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .email("Valid email required")
+      .max(254),
     password: passwordSchema,
     confirmPassword: z.string(),
     securityQuestionId: z.enum(SECURITY_QUESTION_IDS),
-    securityAnswer: z.string().trim().min(2, "Security answer must be at least 2 characters long").max(60),
+    securityAnswer: z
+      .string()
+      .trim()
+      .min(2, "Security answer must be at least 2 characters long")
+      .max(60),
     humanToken: z.string().min(1).max(2048),
   })
   .strict()

@@ -1,19 +1,46 @@
-import { Schema, model, type HydratedDocument, type InferSchemaType } from "mongoose";
+import {
+  Schema,
+  model,
+  type HydratedDocument,
+  type InferSchemaType,
+} from "mongoose";
 
 export const ONBOARDING_STEPS = ["role", "details", "terms", "done"] as const;
 export const PROFILE_ROLES = ["school", "college", "institute"] as const;
 
 const userSchema = new Schema(
   {
-    name: { type: String, required: true, trim: true, minlength: 2, maxlength: 50 },
-    username: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 2,
+      maxlength: 50,
+    },
+    username: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
     passwordHash: { type: String, required: true, select: false },
     plan: { type: String, enum: ["free", "pro"], default: "free" },
     dailyGoalMin: { type: Number, default: 120, min: 30, max: 480 },
     settings: {
       showInLeaderboard: { type: Boolean, default: true },
-      theme: { type: String, enum: ["system", "light", "dark"], default: "system" },
+      theme: {
+        type: String,
+        enum: ["system", "light", "dark"],
+        default: "system",
+      },
     },
     timezone: { type: String, default: "Asia/Kolkata" },
     stats: {

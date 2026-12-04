@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { loginSchema, signupSchema, usernameQuerySchema } from "../../src/validators/auth";
+import {
+  loginSchema,
+  signupSchema,
+  usernameQuerySchema,
+} from "../../src/validators/auth";
 import { signupBody } from "../helpers/auth";
 
 const fieldsOf = (result: ReturnType<typeof signupSchema.safeParse>) =>
-  result.success ? [] : result.error.issues.map((issue) => issue.path.join("."));
+  result.success
+    ? []
+    : result.error.issues.map((issue) => issue.path.join("."));
 
 describe("signupSchema", () => {
   it("accepts a valid body and normalizes email and username", () => {
@@ -16,45 +22,69 @@ describe("signupSchema", () => {
   });
 
   it("rejects mismatching passwords on confirmPassword", () => {
-    expect(fieldsOf(signupSchema.safeParse(signupBody({ confirmPassword: "different1" })))).toEqual(
-      ["confirmPassword"],
-    );
+    expect(
+      fieldsOf(
+        signupSchema.safeParse(signupBody({ confirmPassword: "different1" })),
+      ),
+    ).toEqual(["confirmPassword"]);
   });
 
   it("rejects short passwords and passwords over 72 bytes", () => {
     expect(
-      fieldsOf(signupSchema.safeParse(signupBody({ password: "short", confirmPassword: "short" }))),
+      fieldsOf(
+        signupSchema.safeParse(
+          signupBody({ password: "short", confirmPassword: "short" }),
+        ),
+      ),
     ).toContain("password");
     const long = "a".repeat(73);
     expect(
-      fieldsOf(signupSchema.safeParse(signupBody({ password: long, confirmPassword: long }))),
+      fieldsOf(
+        signupSchema.safeParse(
+          signupBody({ password: long, confirmPassword: long }),
+        ),
+      ),
     ).toContain("password");
   });
 
   it("counts bytes, not characters, for the 72 limit", () => {
     const emoji = "😀".repeat(19);
     expect(
-      fieldsOf(signupSchema.safeParse(signupBody({ password: emoji, confirmPassword: emoji }))),
+      fieldsOf(
+        signupSchema.safeParse(
+          signupBody({ password: emoji, confirmPassword: emoji }),
+        ),
+      ),
     ).toContain("password");
   });
 
   it.each(["ab", "has space", "UPPER-dash", "a".repeat(21), "name@x"])(
     "rejects username %s",
     (username) => {
-      expect(fieldsOf(signupSchema.safeParse(signupBody({ username })))).toContain("username");
+      expect(
+        fieldsOf(signupSchema.safeParse(signupBody({ username }))),
+      ).toContain("username");
     },
   );
 
   it("rejects unknown security questions and unknown fields", () => {
-    expect(fieldsOf(signupSchema.safeParse(signupBody({ securityQuestionId: "nope" })))).toContain(
-      "securityQuestionId",
+    expect(
+      fieldsOf(
+        signupSchema.safeParse(signupBody({ securityQuestionId: "nope" })),
+      ),
+    ).toContain("securityQuestionId");
+    expect(signupSchema.safeParse(signupBody({ plan: "pro" })).success).toBe(
+      false,
     );
-    expect(signupSchema.safeParse(signupBody({ plan: "pro" })).success).toBe(false);
   });
 
   it("rejects an object where a string is expected (NoSQL injection shape)", () => {
-    expect(signupSchema.safeParse(signupBody({ email: { $gt: "" } })).success).toBe(false);
-    expect(loginSchema.safeParse({ identifier: { $gt: "" }, password: "x" }).success).toBe(false);
+    expect(
+      signupSchema.safeParse(signupBody({ email: { $gt: "" } })).success,
+    ).toBe(false);
+    expect(
+      loginSchema.safeParse({ identifier: { $gt: "" }, password: "x" }).success,
+    ).toBe(false);
   });
 });
 

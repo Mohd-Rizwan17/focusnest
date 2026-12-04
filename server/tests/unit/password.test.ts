@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { hashPassword, normalizeSecurityAnswer, verifyPassword } from "../../src/utils/password";
+import {
+  hashPassword,
+  normalizeSecurityAnswer,
+  verifyPassword,
+} from "../../src/utils/password";
 
 describe("password utils", () => {
   it("hashes without storing the plain text and verifies it", async () => {
@@ -11,6 +15,8 @@ describe("password utils", () => {
   });
 
   it("normalizes security answers", () => {
-    expect(normalizeSecurityAnswer("  City Public SCHOOL ")).toBe("city public school");
+    expect(normalizeSecurityAnswer("  City Public SCHOOL ")).toBe(
+      "city public school",
+    );
   });
 });

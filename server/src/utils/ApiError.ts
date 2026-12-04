@@ -45,7 +45,12 @@ export class ApiError extends Error {
   readonly code: ErrorCode;
   readonly details: ErrorDetail[];
 
-  constructor(status: number, code: ErrorCode, message: string, details: ErrorDetail[] = []) {
+  constructor(
+    status: number,
+    code: ErrorCode,
+    message: string,
+    details: ErrorDetail[] = [],
+  ) {
     super(message);
     this.status = status;
     this.code = code;

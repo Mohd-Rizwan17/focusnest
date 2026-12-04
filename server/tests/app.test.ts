@@ -32,17 +32,23 @@ describe("app basics", () => {
   });
 
   it("blocks origins that are not in the allowlist", async () => {
-    const res = await request(app).get("/api/v1/health").set("Origin", "https://evil.example");
+    const res = await request(app)
+      .get("/api/v1/health")
+      .set("Origin", "https://evil.example");
 
     expect(res.status).toBe(403);
     expect(res.body.error.code).toBe("FORBIDDEN");
   });
 
   it("allows the configured client origin with credentials", async () => {
-    const res = await request(app).get("/api/v1/health").set("Origin", "http://localhost:5173");
+    const res = await request(app)
+      .get("/api/v1/health")
+      .set("Origin", "http://localhost:5173");
 
     expect(res.status).toBe(200);
-    expect(res.headers["access-control-allow-origin"]).toBe("http://localhost:5173");
+    expect(res.headers["access-control-allow-origin"]).toBe(
+      "http://localhost:5173",
+    );
     expect(res.headers["access-control-allow-credentials"]).toBe("true");
   });
 

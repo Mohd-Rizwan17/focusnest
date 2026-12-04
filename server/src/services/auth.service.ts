@@ -11,7 +11,12 @@ import {
   verifyPassword,
 } from "../utils/password";
 import { toPublicUser } from "../utils/publicUser";
-import { hashToken, signAccessToken, signRefreshToken, verifyRefreshToken } from "../utils/tokens";
+import {
+  hashToken,
+  signAccessToken,
+  signRefreshToken,
+  verifyRefreshToken,
+} from "../utils/tokens";
 import { verifyHumanToken } from "./turnstile.service";
 
 export interface RequestContext {
@@ -39,7 +44,11 @@ async function issueSession(
 }
 
 function isDuplicateKeyError(err: unknown): boolean {
-  return typeof err === "object" && err !== null && (err as { code?: number }).code === 11000;
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    (err as { code?: number }).code === 11000
+  );
 }
 
 export async function signup(input: SignupInput, ctx: RequestContext) {
@@ -51,8 +60,10 @@ export async function signup(input: SignupInput, ctx: RequestContext) {
     User.exists({ email: input.email }),
     User.exists({ username: input.username }),
   ]);
-  if (emailTaken) throw new ApiError(409, "EMAIL_TAKEN", "Email already in use");
-  if (usernameTaken) throw new ApiError(409, "USERNAME_TAKEN", "Username already in use");
+  if (emailTaken)
+    throw new ApiError(409, "EMAIL_TAKEN", "Email already in use");
+  if (usernameTaken)
+    throw new ApiError(409, "USERNAME_TAKEN", "Username already in use");
 
   const [passwordHash, securityAnswerHash] = await Promise.all([
     hashPassword(input.password),
@@ -71,7 +82,8 @@ export async function signup(input: SignupInput, ctx: RequestContext) {
     const tokens = await issueSession(user.id, ctx);
     return { user: toPublicUser(user), ...tokens };
   } catch (err) {
-    if (isDuplicateKeyError(err)) throw new ApiError(409, "CONFLICT", "Account already exists");
+    if (isDuplicateKeyError(err))
+      throw new ApiError(409, "CONFLICT", "Account already exists");
     throw err;
   }
 }
@@ -82,7 +94,10 @@ export async function login(input: LoginInput, ctx: RequestContext) {
     : { username: input.identifier };
   const user = await User.findOne(filter).select("+passwordHash");
 
-  const passwordOk = await verifyPassword(input.password, user?.passwordHash ?? DUMMY_HASH);
+  const passwordOk = await verifyPassword(
+    input.password,
+    user?.passwordHash ?? DUMMY_HASH,
+  );
   if (!user || !passwordOk) {
     throw new ApiError(401, "INVALID_CREDENTIALS", "Wrong email or password");
   }
@@ -91,8 +106,12 @@ export async function login(input: LoginInput, ctx: RequestContext) {
   return { user: toPublicUser(user), ...tokens };
 }
 
-export async function refresh(rawToken: string | undefined, ctx: RequestContext) {
-  if (!rawToken) throw new ApiError(401, "REFRESH_INVALID", "Refresh token missing");
+export async function refresh(
+  rawToken: string | undefined,
+  ctx: RequestContext,
+) {
+  if (!rawToken)
+    throw new ApiError(401, "REFRESH_INVALID", "Refresh token missing");
 
   const { userId, family } = verifyRefreshToken(rawToken);
   const tokenHash = hashToken(rawToken);
@@ -115,7 +134,8 @@ export async function refresh(rawToken: string | undefined, ctx: RequestContext)
   }
 
   const user = await User.findById(userId);
-  if (!user) throw new ApiError(401, "REFRESH_INVALID", "Refresh token invalid");
+  if (!user)
+    throw new ApiError(401, "REFRESH_INVALID", "Refresh token invalid");
 
   const tokens = await issueSession(user.id, ctx, family);
   return { user: toPublicUser(user), ...tokens };

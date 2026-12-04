@@ -9,7 +9,10 @@ const send = (
   code: ErrorCode,
   message: string,
   details: ErrorDetail[] = [],
-) => res.status(status).json({ success: false, error: { code, message, details } });
+) =>
+  res
+    .status(status)
+    .json({ success: false, error: { code, message, details } });
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof ApiError) {

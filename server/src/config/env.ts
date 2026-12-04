@@ -7,7 +7,9 @@ const emptyToUndefined = (value: string | undefined) => value || undefined;
 // Naye variables us phase mein jodna jab unka use shuru ho (.env.example mein pehle se hain)
 const schema = z
   .object({
-    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    NODE_ENV: z
+      .enum(["development", "test", "production"])
+      .default("development"),
     PORT: z.coerce.number().int().positive().default(5000),
     LOG_LEVEL: z
       .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
@@ -38,15 +40,19 @@ const schema = z
       fail("COOKIE_SECURE", "must be true when COOKIE_SAMESITE is none");
     }
     if (value.NODE_ENV === "production") {
-      if (!value.COOKIE_SECURE) fail("COOKIE_SECURE", "must be true in production");
-      if (!value.TURNSTILE_SECRET_KEY) fail("TURNSTILE_SECRET_KEY", "required in production");
+      if (!value.COOKIE_SECURE)
+        fail("COOKIE_SECURE", "must be true in production");
+      if (!value.TURNSTILE_SECRET_KEY)
+        fail("TURNSTILE_SECRET_KEY", "required in production");
     }
   });
 
 const parsed = schema.safeParse(process.env);
 
 if (!parsed.success) {
-  const names = [...new Set(parsed.error.issues.map((issue) => issue.path.join(".")))].join(", ");
+  const names = [
+    ...new Set(parsed.error.issues.map((issue) => issue.path.join("."))),
+  ].join(", ");
   console.error(`Invalid or missing environment variables: ${names}`);
   process.exit(1);
 }

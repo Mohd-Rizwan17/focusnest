@@ -25,13 +25,19 @@ describe("tokens", () => {
   });
 
   it("reports an expired access token as TOKEN_EXPIRED", () => {
-    const expired = jwt.sign({}, env.JWT_ACCESS_SECRET, { subject: "user-1", expiresIn: -10 });
+    const expired = jwt.sign({}, env.JWT_ACCESS_SECRET, {
+      subject: "user-1",
+      expiresIn: -10,
+    });
 
     expect(codeOf(() => verifyAccessToken(expired))).toBe("TOKEN_EXPIRED");
   });
 
   it("rejects an access token signed with the refresh secret", () => {
-    const wrong = jwt.sign({}, env.JWT_REFRESH_SECRET, { subject: "user-1", expiresIn: 60 });
+    const wrong = jwt.sign({}, env.JWT_REFRESH_SECRET, {
+      subject: "user-1",
+      expiresIn: 60,
+    });
 
     expect(codeOf(() => verifyAccessToken(wrong))).toBe("UNAUTHORIZED");
   });
@@ -50,12 +56,16 @@ describe("tokens", () => {
   });
 
   it("issues a different refresh token every time", () => {
-    expect(signRefreshToken("user-1", "fam-1")).not.toBe(signRefreshToken("user-1", "fam-1"));
+    expect(signRefreshToken("user-1", "fam-1")).not.toBe(
+      signRefreshToken("user-1", "fam-1"),
+    );
   });
 
   it("rejects garbage as REFRESH_INVALID", () => {
     expect(codeOf(() => verifyRefreshToken("garbage"))).toBe("REFRESH_INVALID");
-    expect(codeOf(() => verifyRefreshToken(signAccessToken("user-1")))).toBe("REFRESH_INVALID");
+    expect(codeOf(() => verifyRefreshToken(signAccessToken("user-1")))).toBe(
+      "REFRESH_INVALID",
+    );
   });
 
   it("hashes tokens deterministically", () => {
