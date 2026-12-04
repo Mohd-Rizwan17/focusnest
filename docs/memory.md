@@ -151,6 +151,10 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 - Docs ke saath consistency check: models (architecture.md), endpoints aur socket events (api.md), rate limits (rule.md aur security-risk.md).
 - Baaki: TypeScript aur AI provider ka faisla, Phase 0 shuru karna.
 
+### 3 Dec 2026
+- Step 3 backend onboarding: role, details + DOB, terms; 18 se kam par account delete; requireOnboarded middleware (abhi kisi route par nahi laga, rooms ke saath lagega).
+- Baaki Phase 1 backend: password recovery (security answer).
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:
