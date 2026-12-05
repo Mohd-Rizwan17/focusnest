@@ -1,4 +1,5 @@
-import rateLimit from "express-rate-limit";
+import type { Request } from "express";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import { env } from "../config/env";
 import { RATE_LIMITS } from "../config/limits";
 import { ApiError } from "../utils/ApiError";
@@ -7,15 +8,25 @@ interface LimiterOptions {
   windowMs: number;
   max: number;
   skip?: () => boolean;
+  skipSuccessfulRequests?: boolean;
+  keyGenerator?: (req: Request) => string;
 }
 
-export const createRateLimiter = ({ windowMs, max, skip }: LimiterOptions) =>
+export const createRateLimiter = ({
+  windowMs,
+  max,
+  skip,
+  skipSuccessfulRequests,
+  keyGenerator,
+}: LimiterOptions) =>
   rateLimit({
     windowMs,
     limit: max,
     standardHeaders: "draft-7",
     legacyHeaders: false,
     skip,
+    skipSuccessfulRequests,
+    keyGenerator,
     handler: (_req, _res, next) => {
       next(
         new ApiError(
@@ -27,6 +38,13 @@ export const createRateLimiter = ({ windowMs, max, skip }: LimiterOptions) =>
     },
   });
 
+// Ek hi account par guess karne wale ko roko, doosre accounts ko nahi
+export const recoveryKey = (req: Request): string => {
+  const identifier =
+    typeof req.body?.identifier === "string" ? req.body.identifier : "";
+  return `${ipKeyGenerator(req.ip ?? "")}:${identifier}`;
+};
+
 const skipInTests = () => env.NODE_ENV === "test";
 
 export const globalLimiter = createRateLimiter({
@@ -36,4 +54,10 @@ export const globalLimiter = createRateLimiter({
 export const authLimiter = createRateLimiter({
   ...RATE_LIMITS.auth,
   skip: skipInTests,
+});
+export const recoveryLimiter = createRateLimiter({
+  ...RATE_LIMITS.recovery,
+  skip: skipInTests,
+  skipSuccessfulRequests: true,
+  keyGenerator: recoveryKey,
 });

@@ -1,7 +1,13 @@
 import type { Request, RequestHandler } from "express";
 import { REFRESH_COOKIE_NAME } from "../config/auth";
 import * as authService from "../services/auth.service";
-import type { LoginInput, SignupInput } from "../validators/auth";
+import * as recoveryService from "../services/recovery.service";
+import type {
+  LoginInput,
+  RecoveryQuestionInput,
+  RecoveryResetInput,
+  SignupInput,
+} from "../validators/auth";
 import { usernameQuerySchema } from "../validators/auth";
 import { ApiError } from "../utils/ApiError";
 import { clearRefreshCookie, setRefreshCookie } from "../utils/cookies";
@@ -58,4 +64,18 @@ export const usernameAvailable: RequestHandler = async (req, res) => {
     success: true,
     data: { available: await authService.isUsernameAvailable(u) },
   });
+};
+
+export const recoveryQuestion: RequestHandler = async (req, res) => {
+  const { identifier } = req.body as RecoveryQuestionInput;
+  res.json({
+    success: true,
+    data: await recoveryService.getRecoveryQuestion(identifier),
+  });
+};
+
+export const recoveryReset: RequestHandler = async (req, res) => {
+  await recoveryService.resetPassword(req.body as RecoveryResetInput);
+  clearRefreshCookie(res);
+  res.json({ success: true, data: { reset: true } });
 };

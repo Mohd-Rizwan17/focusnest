@@ -13,6 +13,7 @@ export const RATE_LIMITS = {
   global: { windowMs: FIFTEEN_MIN_MS, max: 100 },
   auth: { windowMs: FIFTEEN_MIN_MS, max: 10 },
   joinCode: { windowMs: FIFTEEN_MIN_MS, max: 20 },
+  recovery: { windowMs: FIFTEEN_MIN_MS, max: 5 },
   aiBurstPerMin: 3,
 } as const;
 

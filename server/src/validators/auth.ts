@@ -2,7 +2,7 @@ import { z } from "zod";
 import { PASSWORD_MAX_BYTES, PASSWORD_MIN_LENGTH } from "../config/auth";
 import { SECURITY_QUESTION_IDS } from "../config/securityQuestions";
 
-const passwordSchema = z
+export const passwordSchema = z
   .string()
   .min(
     PASSWORD_MIN_LENGTH,
@@ -59,7 +59,21 @@ export const loginSchema = z
   })
   .strict();
 
+export const recoveryQuestionSchema = z
+  .object({ identifier: z.string().trim().toLowerCase().min(1).max(254) })
+  .strict();
+
+export const recoveryResetSchema = z
+  .object({
+    identifier: z.string().trim().toLowerCase().min(1).max(254),
+    answer: z.string().trim().min(1).max(60),
+    newPassword: passwordSchema,
+  })
+  .strict();
+
 export const usernameQuerySchema = z.object({ u: usernameSchema });
 
 export type SignupInput = z.infer<typeof signupSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type RecoveryQuestionInput = z.infer<typeof recoveryQuestionSchema>;
+export type RecoveryResetInput = z.infer<typeof recoveryResetSchema>;
