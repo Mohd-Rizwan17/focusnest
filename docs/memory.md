@@ -155,6 +155,10 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 - Step 3 backend onboarding: role, details + DOB, terms; 18 se kam par account delete; requireOnboarded middleware (abhi kisi route par nahi laga, rooms ke saath lagega).
 - Baaki Phase 1 backend: password recovery (security answer).
 
+### 4 Dec 2026
+- Step 4 backend: password recovery via security answer (recovery/question with decoy for unknown accounts, recovery/reset revokes all refresh tokens), strict limiter (5 failed / 15 min per identifier + IP).
+- Phase 1 backend poora. Agla: frontend (signup + login pages), phir Vercel + Render deploy.
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:
