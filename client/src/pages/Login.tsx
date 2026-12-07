@@ -31,7 +31,7 @@ export default function Login() {
       if (error?.code === "INVALID_CREDENTIALS") {
         form.setServerErrors({ password: error.message });
       } else {
-        setFormError(error?.message ?? "Kuch gadbad hui. Dobara try karo.");
+        setFormError(error?.message ?? "Something went wrong. Please try again.");
       }
       setLoading(false);
     }
@@ -57,7 +57,7 @@ export default function Login() {
 
         <div className="text-right text-sm">
           <Link to="/forgot-password" className="text-action underline">
-            Password bhool gaye?
+            Forgot password?
           </Link>
         </div>
 

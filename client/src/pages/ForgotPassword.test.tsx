@@ -13,15 +13,15 @@ const fill = (label: string, value: string) =>
 const toAnswerStep = async () => {
   vi.mocked(authApi.getRecoveryQuestion).mockResolvedValue({
     questionId: "first-school",
-    question: "Mera pehla school kaunsa tha?",
+    question: "What was the name of your first school?",
   });
   fill("Email or username", " Rizwan_Dev ");
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-  await screen.findByText("Mera pehla school kaunsa tha?");
+  await screen.findByText("What was the name of your first school?");
 };
 
 const fillReset = (overrides: Partial<Record<string, string>> = {}) => {
-  fill("Aapka jawab", overrides.answer ?? " City School ");
+  fill("Your answer", overrides.answer ?? " City School ");
   fill("New password", overrides.newPassword ?? "newPass1234");
   fill("Confirm new password", overrides.confirmPassword ?? "newPass1234");
   fireEvent.click(screen.getByRole("button", { name: "Reset password" }));
@@ -35,7 +35,7 @@ describe("ForgotPassword page", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 
-    expect(screen.getByText("Email ya username daalo")).toBeInTheDocument();
+    expect(screen.getByText("Email or username is required")).toBeInTheDocument();
     expect(authApi.getRecoveryQuestion).not.toHaveBeenCalled();
   });
 
@@ -48,7 +48,7 @@ describe("ForgotPassword page", () => {
 
     fillReset();
 
-    expect(await screen.findByText("Password badal gaya")).toBeInTheDocument();
+    expect(await screen.findByText("Password changed")).toBeInTheDocument();
     expect(authApi.resetPassword).toHaveBeenCalledWith({
       identifier: "rizwan_dev",
       answer: "City School",
@@ -63,8 +63,8 @@ describe("ForgotPassword page", () => {
 
     fillReset({ newPassword: "short", confirmPassword: "different" });
 
-    expect(screen.getByText("Password kam se kam 8 characters ka ho")).toBeInTheDocument();
-    expect(screen.getByText("Passwords match nahi karte")).toBeInTheDocument();
+    expect(screen.getByText("Password must be at least 8 characters long")).toBeInTheDocument();
+    expect(screen.getByText("Passwords do not match")).toBeInTheDocument();
     expect(authApi.resetPassword).not.toHaveBeenCalled();
   });
 
@@ -75,7 +75,7 @@ describe("ForgotPassword page", () => {
 
     fillReset();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Jawab ya account sahi nahi.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("The answer or account is incorrect.");
     expect(screen.getByRole("button", { name: "Reset password" })).toBeEnabled();
   });
 
@@ -83,7 +83,7 @@ describe("ForgotPassword page", () => {
     renderWithProviders(<ForgotPassword />, { preloaded: signedOut });
     await toAnswerStep();
 
-    fireEvent.click(screen.getByRole("button", { name: "Doosra account try karo" }));
+    fireEvent.click(screen.getByRole("button", { name: "try again with a different email or username" }));
 
     expect(screen.getByLabelText("Email or username")).toBeInTheDocument();
   });

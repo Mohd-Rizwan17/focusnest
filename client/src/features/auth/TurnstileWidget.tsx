@@ -33,7 +33,7 @@ function loadScript(): Promise<void> {
     script.onload = () => resolve();
     script.onerror = () => {
       scriptPromise = null;
-      reject(new Error("Turnstile script load nahi hui"));
+      reject(new Error("Turnstile script load failed"));
     };
     document.head.appendChild(script);
   });
@@ -85,7 +85,7 @@ export default function TurnstileWidget({ onToken }: Props) {
   if (!siteKey && !import.meta.env.DEV) {
     return (
       <p role="alert" className="text-xs text-danger">
-        Human check set nahi hai (VITE_TURNSTILE_SITE_KEY). Admin se sampark karo.
+        Human check is not configured (VITE_TURNSTILE_SITE_KEY). Please contact an administrator.
       </p>
     );
   }

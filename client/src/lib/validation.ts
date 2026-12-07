@@ -11,10 +11,10 @@ export const isValidUsername = (value: string) => USERNAME_PATTERN.test(value.tr
 
 function passwordError(value: string): string | undefined {
   if (value.length < PASSWORD_MIN_LENGTH) {
-    return `Password kam se kam ${PASSWORD_MIN_LENGTH} characters ka ho`;
+    return `Password must be at least ${PASSWORD_MIN_LENGTH} characters long`;
   }
   if (new TextEncoder().encode(value).length > PASSWORD_MAX_BYTES) {
-    return `Password ${PASSWORD_MAX_BYTES} bytes se zyada nahi ho sakta`;
+    return `Password is not more than ${PASSWORD_MAX_BYTES} bytes`;
   }
   return undefined;
 }
@@ -41,19 +41,19 @@ export function validateSignup(values: SignupValues): FieldErrors<keyof SignupVa
   const answer = values.securityAnswer.trim();
 
   return compact({
-    name: name.length < 2 || name.length > 50 ? "Naam 2 se 50 characters ka ho" : undefined,
+    name: name.length < 2 || name.length > 50 ? "Name must be between 2 and 50 characters long" : undefined,
     username: isValidUsername(values.username)
       ? undefined
-      : "Username 3 se 20 characters ka ho (a-z, 0-9, _)",
-    email: EMAIL_PATTERN.test(values.email.trim()) ? undefined : "Valid email daalo",
+      : "Username must be between 3 and 20 characters long (a-z, 0-9, _)",
+    email: EMAIL_PATTERN.test(values.email.trim()) ? undefined : "Please enter a valid email address",
     password: passwordError(values.password),
     confirmPassword:
-      values.confirmPassword === values.password ? undefined : "Passwords match nahi karte",
+      values.confirmPassword === values.password ? undefined : "Passwords do not match",
     securityQuestionId: SECURITY_QUESTIONS.some((q) => q.id === values.securityQuestionId)
       ? undefined
-      : "Security question chuno",
+      : "Please select a security question",
     securityAnswer:
-      answer.length < 2 || answer.length > 60 ? "Jawab 2 se 60 characters ka ho" : undefined,
+      answer.length < 2 || answer.length > 60 ? "Security answer must be between 2 and 60 characters long" : undefined,
   });
 }
 
@@ -65,8 +65,8 @@ export interface LoginValues {
 
 export function validateLogin(values: LoginValues): FieldErrors<keyof LoginValues & string> {
   return compact({
-    identifier: values.identifier.trim() ? undefined : "Email ya username daalo",
-    password: values.password ? undefined : "Password daalo",
+    identifier: values.identifier.trim() ? undefined : "Please enter your email or username",
+    password: values.password ? undefined : "Please enter your password",
   });
 }
 
@@ -78,7 +78,7 @@ export interface RecoveryIdentifierValues {
 export function validateRecoveryIdentifier(
   values: RecoveryIdentifierValues,
 ): FieldErrors<"identifier"> {
-  return compact({ identifier: values.identifier.trim() ? undefined : "Email ya username daalo" });
+  return compact({ identifier: values.identifier.trim() ? undefined : "Please enter your email or username" });
 }
 
 export interface ResetValues {
@@ -90,9 +90,9 @@ export interface ResetValues {
 
 export function validateReset(values: ResetValues): FieldErrors<keyof ResetValues & string> {
   return compact({
-    answer: values.answer.trim() ? undefined : "Apna jawab daalo",
+    answer: values.answer.trim() ? undefined : "Please enter your security answer",
     newPassword: passwordError(values.newPassword),
     confirmPassword:
-      values.confirmPassword === values.newPassword ? undefined : "Passwords match nahi karte",
+      values.confirmPassword === values.newPassword ? undefined : "Passwords do not match",
   });
 }

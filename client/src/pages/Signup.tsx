@@ -35,23 +35,23 @@ export default function Signup() {
 
   const usernameHint =
     usernameCheck.status === "checking"
-      ? "Check ho raha hai..."
+      ? "Checking availability..."
       : usernameCheck.status === "available"
-        ? "Username available hai"
+        ? "This username is already available."
         : usernameCheck.status === "unknown"
-          ? "Abhi check nahi ho paya, signup par confirm hoga"
+          ? "Availability check failed. Please try again."
           : undefined;
 
   const usernameError =
     usernameProps.error ??
-    (usernameCheck.status === "taken" ? "Ye username le liya gaya hai." : undefined);
+    (usernameCheck.status === "taken" ? "This username is already taken." : undefined);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setFormError(null);
     if (!form.validateAll()) return;
     if (!humanToken) {
-      setFormError("Pehle human check poora karo.");
+      setFormError("Please complete the human verification.");
       return;
     }
 
@@ -80,7 +80,7 @@ export default function Signup() {
       if (Object.keys(fieldErrors).length > 0) {
         form.setServerErrors(fieldErrors);
       } else {
-        setFormError(error?.message ?? "Kuch gadbad hui. Dobara try karo.");
+        setFormError(error?.message ?? "Something went wrong. Please try again.");
       }
 
       // Token ek baar hi chalta hai, naya human check lo
@@ -129,7 +129,7 @@ export default function Signup() {
           label="Password"
           type="password"
           autoComplete="new-password"
-          hint="Kam se kam 8 characters"
+          hint="minimum 8 characters required"
         />
         <TextField
           {...form.fieldProps("confirmPassword")}
@@ -140,14 +140,14 @@ export default function Signup() {
         <SelectField
           {...form.fieldProps("securityQuestionId")}
           label="Security question"
-          placeholder="Ek sawaal chuno"
+          placeholder="Choose a question"
           options={SECURITY_QUESTIONS}
         />
         <TextField
           {...form.fieldProps("securityAnswer")}
           label="Security answer"
           autoComplete="off"
-          hint="Password bhoolne par isi se wapas aa sakoge. Yaad rakhna."
+          hint="Password recovery answer."
         />
 
         <TurnstileWidget key={widgetKey} onToken={setHumanToken} />
@@ -157,7 +157,7 @@ export default function Signup() {
         </Button>
 
         <p className="text-center text-sm text-muted">
-          Pehle se account hai?{" "}
+          Already have an account?{" "}
           <Link to="/login" className="text-action underline">
             Log in
           </Link>

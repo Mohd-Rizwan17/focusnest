@@ -22,7 +22,7 @@ export default function Dashboard() {
   return (
     <PageContainer>
       <h1 className="text-2xl font-semibold">Welcome, {user?.name}</h1>
-      <p className="mt-1 text-muted">Dashboard jaldi aa raha hai.</p>
+      <p className="mt-1 text-muted">Dashboard is coming soon.</p>
       {limits && (
         <p className="mt-4 inline-block rounded-full bg-action-tint px-3 py-1 text-xs text-action-tint-text">
           {limits.plan === "free" ? "Free plan" : "Pro plan"}: {limits.aiPerDay} AI answers a day,{" "}

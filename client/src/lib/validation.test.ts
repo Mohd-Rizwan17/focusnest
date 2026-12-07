@@ -18,7 +18,7 @@ describe("validateSignup", () => {
 
   it("flags mismatching passwords on confirmPassword", () => {
     expect(validateSignup({ ...validSignup, confirmPassword: "different1" })).toEqual({
-      confirmPassword: "Passwords match nahi karte",
+      confirmPassword: "Passwords do not match",
     });
   });
 

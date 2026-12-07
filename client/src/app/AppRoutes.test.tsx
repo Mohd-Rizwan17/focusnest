@@ -35,7 +35,7 @@ describe("AppRoutes", () => {
     await renderAppAt("/");
 
     expect(await screen.findByRole("heading", { name: /study together/i })).toBeInTheDocument();
-    expect(await screen.findByText("Server chal raha hai")).toBeInTheDocument();
+    expect(await screen.findByText("Server is running")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
     expect(screen.getByRole("link", { name: "Sign up free" })).toHaveAttribute("href", "/signup");
   });
@@ -54,6 +54,6 @@ describe("AppRoutes", () => {
   it("renders NotFound for an unknown path", async () => {
     await renderAppAt("/does-not-exist");
 
-    expect(await screen.findByRole("heading", { name: /page nahi mila/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /page not found/i })).toBeInTheDocument();
   });
 });

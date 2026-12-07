@@ -70,10 +70,10 @@ export default function ForgotPassword() {
 
   if (step === "done") {
     return (
-      <AuthLayout title="Password badal gaya">
+      <AuthLayout title="Password changed">
         <div className="flex flex-col gap-4">
           <Alert variant="success">
-            Naya password set ho gaya. Suraksha ke liye saare purane logins band kar diye gaye hain.
+            New password set. For security reasons, all previous logins have been invalidated.
           </Alert>
           <Link to="/login" className={buttonClasses("primary", true)}>
             Log in
@@ -89,7 +89,7 @@ export default function ForgotPassword() {
         <form onSubmit={handleReset} noValidate className="flex flex-col gap-4">
           {formError && <Alert variant="error">{formError}</Alert>}
 
-          <TextField {...resetForm.fieldProps("answer")} label="Aapka jawab" autoComplete="off" />
+          <TextField {...resetForm.fieldProps("answer")} label="Your answer" autoComplete="off" />
           <TextField
             {...resetForm.fieldProps("newPassword")}
             label="New password"
@@ -115,7 +115,7 @@ export default function ForgotPassword() {
             }}
             className="text-sm text-action underline"
           >
-            Doosra account try karo
+            try again with a different email or username
           </button>
         </form>
       </AuthLayout>
@@ -123,7 +123,7 @@ export default function ForgotPassword() {
   }
 
   return (
-    <AuthLayout title="Password bhool gaye?" subtitle="Apna email ya username daalo.">
+    <AuthLayout title="Forgot password?" subtitle="Enter your email or username.">
       <form onSubmit={handleIdentify} noValidate className="flex flex-col gap-4">
         {formError && <Alert variant="error">{formError}</Alert>}
 
@@ -139,7 +139,7 @@ export default function ForgotPassword() {
         </Button>
         <p className="text-center text-sm text-muted">
           <Link to="/login" className="text-action underline">
-            Wapas login par
+            Back to login
           </Link>
         </p>
       </form>

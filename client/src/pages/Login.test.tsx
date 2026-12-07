@@ -24,8 +24,8 @@ describe("Login page", () => {
 
     submit();
 
-    expect(screen.getByText("Email ya username daalo")).toBeInTheDocument();
-    expect(screen.getByText("Password daalo")).toBeInTheDocument();
+    expect(screen.getByText("Email or username is required")).toBeInTheDocument();
+    expect(screen.getByText("Password is required")).toBeInTheDocument();
     expect(authApi.login).not.toHaveBeenCalled();
   });
 

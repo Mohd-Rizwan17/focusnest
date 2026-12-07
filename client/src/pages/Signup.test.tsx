@@ -34,9 +34,9 @@ describe("Signup page", () => {
 
     submit();
 
-    expect(screen.getByText("Naam 2 se 50 characters ka ho")).toBeInTheDocument();
-    expect(screen.getByText("Valid email daalo")).toBeInTheDocument();
-    expect(screen.getByText("Security question chuno")).toBeInTheDocument();
+    expect(screen.getByText("Name must be between 2 and 50 characters")).toBeInTheDocument();
+    expect(screen.getByText("Invalid email address")).toBeInTheDocument();
+    expect(screen.getByText("Choice Security Question")).toBeInTheDocument();
     expect(authApi.signup).not.toHaveBeenCalled();
   });
 
@@ -47,7 +47,7 @@ describe("Signup page", () => {
     fill("Confirm password", "different123");
     submit();
 
-    expect(screen.getByText("Passwords match nahi karte")).toBeInTheDocument();
+    expect(screen.getByText("Passwords do not match")).toBeInTheDocument();
     expect(authApi.signup).not.toHaveBeenCalled();
   });
 
@@ -57,16 +57,16 @@ describe("Signup page", () => {
 
     fill("Username", "rizwan_dev");
     fireEvent.blur(screen.getByLabelText("Username"));
-    expect(await screen.findByText("Ye username le liya gaya hai.")).toBeInTheDocument();
+    expect(await screen.findByText("This username is already taken.")).toBeInTheDocument();
 
     fill("Username", "someone_new");
     vi.mocked(authApi.isUsernameAvailable).mockResolvedValue(true);
     fireEvent.blur(screen.getByLabelText("Username"));
-    expect(await screen.findByText("Username available hai")).toBeInTheDocument();
+    expect(await screen.findByText("This username is already available.")).toBeInTheDocument();
 
     fill("Username", "rizwan_dev");
     fireEvent.blur(screen.getByLabelText("Username"));
-    expect(await screen.findByText("Ye username le liya gaya hai.")).toBeInTheDocument();
+    expect(await screen.findByText("This username is already taken.")).toBeInTheDocument();
     expect(authApi.isUsernameAvailable).toHaveBeenCalledTimes(2);
   });
 
@@ -77,7 +77,7 @@ describe("Signup page", () => {
     fireEvent.blur(screen.getByLabelText("Username"));
 
     expect(authApi.isUsernameAvailable).not.toHaveBeenCalled();
-    expect(screen.getByText("Username 3 se 20 characters ka ho (a-z, 0-9, _)")).toBeInTheDocument();
+    expect(screen.getByText("Username must be between 3 and 20 characters (a-z, 0-9, _)")).toBeInTheDocument();
   });
 
   it("submits the normalized payload and signs the user in", async () => {
@@ -107,7 +107,7 @@ describe("Signup page", () => {
     fillValidForm();
     submit();
 
-    expect(await screen.findByText("Is email se account pehle se hai.")).toBeInTheDocument();
+    expect(await screen.findByText("Email is already in use.")).toBeInTheDocument();
     expect(screen.getByLabelText("Email")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
   });
@@ -115,7 +115,7 @@ describe("Signup page", () => {
   it("shows server field errors from VALIDATION_ERROR", async () => {
     vi.mocked(authApi.signup).mockRejectedValue(
       apiError("VALIDATION_ERROR", 400, [
-        { field: "securityAnswer", message: "Jawab bahut chhota hai" },
+        { field: "securityAnswer", message: "Answer is too short" },
       ]),
     );
     renderWithProviders(<Signup />, { preloaded: signedOut });
@@ -123,7 +123,7 @@ describe("Signup page", () => {
     fillValidForm();
     submit();
 
-    expect(await screen.findByText("Jawab bahut chhota hai")).toBeInTheDocument();
+    expect(await screen.findByText("Answer is too short")).toBeInTheDocument();
   });
 
   it("shows a banner for a failed human check", async () => {
@@ -133,6 +133,6 @@ describe("Signup page", () => {
     fillValidForm();
     submit();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Human check dobara karo.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Human check failed. Please try again.");
   });
 });

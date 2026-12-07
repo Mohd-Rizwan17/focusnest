@@ -7,19 +7,19 @@ describe("parseApiError", () => {
   it("maps a server error code to a friendly message and field errors", () => {
     const error = parseApiError(
       apiError("VALIDATION_ERROR", 400, [
-        { field: "confirmPassword", message: "Passwords match nahi karte" },
+        { field: "confirmPassword", message: "Passwords do not match" },
         { field: "confirmPassword", message: "second message ignored" },
       ]),
     );
 
     expect(error.code).toBe("VALIDATION_ERROR");
-    expect(error.message).toBe("Kuch fields sahi nahi hain.");
-    expect(error.fields).toEqual({ confirmPassword: "Passwords match nahi karte" });
+    expect(error.message).toBe("Some fields are invalid.");
+    expect(error.fields).toEqual({ confirmPassword: "Passwords do not match" });
   });
 
   it("falls back to INTERNAL_ERROR for unknown server codes", () => {
     expect(parseApiError(apiError("SOMETHING_NEW", 500)).message).toBe(
-      "Kuch gadbad hui. Dobara try karo.",
+      "An unexpected error occurred. Please try again later.",
     );
   });
 

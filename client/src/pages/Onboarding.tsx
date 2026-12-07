@@ -7,9 +7,9 @@ export default function Onboarding() {
 
   return (
     <PageContainer>
-      <h1 className="text-2xl font-semibold">Account ban gaya, {user?.name}</h1>
+      <h1 className="text-2xl font-semibold">Account created, {user?.name}</h1>
       <p className="mt-1 text-muted">
-        Agla step: onboarding ({user?.onboarding.step}). Ye page jaldi aa raha hai.
+        Next step: onboarding ({user?.onboarding.step}). This page will be available soon.
       </p>
     </PageContainer>
   );
