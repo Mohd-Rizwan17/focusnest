@@ -17,6 +17,7 @@
   --action-tint: #ecebfb;
   --action-tint-text: #3730a3;
   --input-border: #8a9088;
+  --brand-panel: #0b5e48;
 }
 
 [data-theme="dark"] {
@@ -36,6 +37,7 @@
   --action-tint: #25244a;
   --action-tint-text: #b8b5f7;
   --input-border: #6b756f;
+  --brand-panel: #0b5e48;
 }
 
 @theme inline {
@@ -55,6 +57,7 @@
   --color-action-tint: var(--action-tint);
   --color-action-tint-text: var(--action-tint-text);
   --color-input-border: var(--input-border);
+  --color-brand-panel: var(--brand-panel);
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --radius-button: 10px;

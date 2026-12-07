@@ -1,7 +1,14 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import GuestRoute from "../features/auth/GuestRoute";
+import ProtectedRoute from "../features/auth/ProtectedRoute";
 import MainLayout from "../layouts/MainLayout";
+import Dashboard from "../pages/Dashboard";
+import ForgotPassword from "../pages/ForgotPassword";
 import Home from "../pages/Home";
+import Login from "../pages/Login";
 import NotFound from "../pages/NotFound";
+import Onboarding from "../pages/Onboarding";
+import Signup from "../pages/Signup";
 
 const router = createBrowserRouter([
   {
@@ -9,6 +16,21 @@ const router = createBrowserRouter([
     element: <MainLayout />,
     children: [
       { index: true, element: <Home /> },
+      {
+        element: <GuestRoute />,
+        children: [
+          { path: "login", element: <Login /> },
+          { path: "signup", element: <Signup /> },
+          { path: "forgot-password", element: <ForgotPassword /> },
+        ],
+      },
+      {
+        element: <ProtectedRoute />,
+        children: [
+          { path: "onboarding", element: <Onboarding /> },
+          { path: "dashboard", element: <Dashboard /> },
+        ],
+      },
       { path: "*", element: <NotFound /> },
     ],
   },
