@@ -159,6 +159,10 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 - Step 4 backend: password recovery via security answer (recovery/question with decoy for unknown accounts, recovery/reset revokes all refresh tokens), strict limiter (5 failed / 15 min per identifier + IP).
 - Phase 1 backend poora. Agla: frontend (signup + login pages), phir Vercel + Render deploy.
 
+### 5 Dec 2026
+- Step 5 frontend: signup, login, forgot-password pages; auth slice (token memory mein, refresh cookie se session restore), axios refresh interceptor, ProtectedRoute/GuestRoute, Turnstile widget (dev mein skip).
+- Dashboard aur Onboarding placeholder. Agla: test, phir Vercel + Render deploy, phir onboarding UI.
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:

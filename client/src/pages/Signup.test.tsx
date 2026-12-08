@@ -15,8 +15,8 @@ const fillValidForm = () => {
   fill("Full name", "Mohd Rizwan");
   fill("Username", "Rizwan_Dev");
   fill("Email", "Rizwan@College.edu");
-  fill("Password", "password123");
-  fill("Confirm password", "password123");
+  fill("Password", "newPass1234");
+  fill("Confirm password", "newPass1234");
   fill("Security question", "first-school");
   fill("Security answer", "City School");
 };
