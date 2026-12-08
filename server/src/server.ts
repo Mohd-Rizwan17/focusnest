@@ -9,7 +9,7 @@ async function start(): Promise<void> {
 
   const server = http.createServer(app);
   server.listen(env.PORT, () => {
-    logger.info(`Server running on port ${env.PORT}`);
+    logger.info(`Server running on port http://localhost:${env.PORT}`);
   });
 
   const shutdown = (signal: string) => {

@@ -95,7 +95,7 @@ export default function ForgotPassword() {
             label="New password"
             type="password"
             autoComplete="new-password"
-            hint="Kam se kam 8 characters"
+            hint="Password must be at least 8 characters long and contain at least one number and one letter."
           />
           <TextField
             {...resetForm.fieldProps("confirmPassword")}
