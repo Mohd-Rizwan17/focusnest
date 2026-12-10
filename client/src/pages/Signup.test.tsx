@@ -34,7 +34,7 @@ describe("Signup page", () => {
 
     submit();
 
-    expect(screen.getByText("Name must be between 2 and 50 characters")).toBeInTheDocument();
+    expect(screen.getByText("Name must be between 2 and 50 characters long")).toBeInTheDocument();
     expect(screen.getByText("Invalid email address")).toBeInTheDocument();
     expect(screen.getByText("Choice Security Question")).toBeInTheDocument();
     expect(authApi.signup).not.toHaveBeenCalled();
@@ -77,7 +77,7 @@ describe("Signup page", () => {
     fireEvent.blur(screen.getByLabelText("Username"));
 
     expect(authApi.isUsernameAvailable).not.toHaveBeenCalled();
-    expect(screen.getByText("Username must be between 3 and 20 characters (a-z, 0-9, _)")).toBeInTheDocument();
+    expect(screen.getByText("Username must be between 3 and 20 characters long (a-z, 0-9, _)")).toBeInTheDocument();
   });
 
   it("submits the normalized payload and signs the user in", async () => {
@@ -92,8 +92,8 @@ describe("Signup page", () => {
       name: "Mohd Rizwan",
       username: "rizwan_dev",
       email: "rizwan@college.edu",
-      password: "password123",
-      confirmPassword: "password123",
+      password: "newPass1234",
+      confirmPassword: "newPass1234",
       securityQuestionId: "first-school",
       securityAnswer: "City School",
       humanToken: "dev-skip",
@@ -107,7 +107,7 @@ describe("Signup page", () => {
     fillValidForm();
     submit();
 
-    expect(await screen.findByText("Email is already in use.")).toBeInTheDocument();
+    expect(await screen.findByText("An account with this email already exists.")).toBeInTheDocument();
     expect(screen.getByLabelText("Email")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
   });
@@ -133,6 +133,6 @@ describe("Signup page", () => {
     fillValidForm();
     submit();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Human check failed. Please try again.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Please complete the human verification");
   });
 });

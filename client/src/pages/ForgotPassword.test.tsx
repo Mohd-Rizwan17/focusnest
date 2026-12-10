@@ -35,7 +35,9 @@ describe("ForgotPassword page", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 
-    expect(screen.getByText("Email or username is required")).toBeInTheDocument();
+    expect(
+      screen.getByText("Please enter your email or username"),
+    ).toBeInTheDocument();
     expect(authApi.getRecoveryQuestion).not.toHaveBeenCalled();
   });
 

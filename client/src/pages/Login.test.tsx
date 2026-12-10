@@ -24,8 +24,10 @@ describe("Login page", () => {
 
     submit();
 
-    expect(screen.getByText("Email or username is required")).toBeInTheDocument();
-    expect(screen.getByText("Password is required")).toBeInTheDocument();
+    expect(
+      screen.getByText("Please enter your email or username"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Please enter your password")).toBeInTheDocument();
     expect(authApi.login).not.toHaveBeenCalled();
   });
 
@@ -65,7 +67,9 @@ describe("Login page", () => {
     fill("Password", "wrong-password");
     submit();
 
-    expect(await screen.findByText("Wrong email or password. Try again.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Invalid email or password. Please try again."),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText("Password")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByRole("button", { name: "Log in" })).toBeEnabled();
   });
@@ -78,14 +82,14 @@ describe("Login page", () => {
     fill("Password", "password123");
     submit();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Bahut zyada requests");
+    expect(await screen.findByRole("alert")).toHaveTextContent("You have made too many requests. Please try again later.");
   });
 
   it("links to signup and password recovery", () => {
     renderWithProviders(<Login />, { preloaded: signedOut });
 
     expect(screen.getByRole("link", { name: "Create account" })).toHaveAttribute("href", "/signup");
-    expect(screen.getByRole("link", { name: "Password bhool gaye?" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Forgot password?" })).toHaveAttribute(
       "href",
       "/forgot-password",
     );

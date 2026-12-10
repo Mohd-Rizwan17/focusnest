@@ -45,13 +45,13 @@ export function validateSignup(values: SignupValues): FieldErrors<keyof SignupVa
     username: isValidUsername(values.username)
       ? undefined
       : "Username must be between 3 and 20 characters long (a-z, 0-9, _)",
-    email: EMAIL_PATTERN.test(values.email.trim()) ? undefined : "Please enter a valid email address",
+    email: EMAIL_PATTERN.test(values.email.trim()) ? undefined : "Invalid email address",
     password: passwordError(values.password),
     confirmPassword:
       values.confirmPassword === values.password ? undefined : "Passwords do not match",
     securityQuestionId: SECURITY_QUESTIONS.some((q) => q.id === values.securityQuestionId)
       ? undefined
-      : "Please select a security question",
+      : "Choice Security Question",
     securityAnswer:
       answer.length < 2 || answer.length > 60 ? "Security answer must be between 2 and 60 characters long" : undefined,
   });
