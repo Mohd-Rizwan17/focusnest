@@ -13,13 +13,13 @@ describe("parseApiError", () => {
     );
 
     expect(error.code).toBe("VALIDATION_ERROR");
-    expect(error.message).toBe("Some fields are invalid.");
+    expect(error.message).toBe("Please check the form and try again.");
     expect(error.fields).toEqual({ confirmPassword: "Passwords do not match" });
   });
 
   it("falls back to INTERNAL_ERROR for unknown server codes", () => {
     expect(parseApiError(apiError("SOMETHING_NEW", 500)).message).toBe(
-      "An unexpected error occurred. Please try again later.",
+      "Something went wrong. Please try again.",
     );
   });
 

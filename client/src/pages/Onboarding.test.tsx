@@ -43,7 +43,7 @@ const fillDetails = (dateOfBirth = "2004-03-14") => {
   fireEvent.click(screen.getByRole("button", { name: "Placement prep" }));
 };
 
-const submitDetails = (name = "Please Read Carefully Terms and Conditions then submit") =>
+const submitDetails = (name = "Read Carefully Terms and Conditions Then Submit") =>
   fireEvent.click(screen.getByRole("button", { name }));
 
 beforeEach(() => {
@@ -75,7 +75,7 @@ describe("role step", () => {
     fireEvent.click(screen.getByRole("radio", { name: /Institute student/ }));
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
 
-    expect(await screen.findByRole("heading", { name: "Your Details" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "About You" })).toBeInTheDocument();
     expect(authApi.submitOnboardingStep).toHaveBeenCalledWith({ step: "role", role: "institute" });
   });
 
@@ -89,9 +89,9 @@ describe("role step", () => {
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Coming soon: School students will be able to use FocusNest in the future.",
+      "Coming Soon: For School Students. FocusNest is currently only available for college and institute students.",
     );
-    expect(screen.getByRole("heading", { name: "Your Details" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What are you?" })).toBeInTheDocument();
   });
 });
 
@@ -101,10 +101,10 @@ describe("details step", () => {
 
     submitDetails();
 
-    expect(screen.getByText("College Name must be between 2 and 100 characters")).toBeInTheDocument();
-    expect(screen.getByText("Year must be a valid year")).toBeInTheDocument();
-    expect(screen.getByText("Valid date must be a valid date")).toBeInTheDocument();
-    expect(screen.getByText("At least one purpose must be selected")).toBeInTheDocument();
+    expect(screen.getByText("College name must be between 2 and 100 characters")).toBeInTheDocument();
+    expect(screen.getByText("Please enter the year")).toBeInTheDocument();
+    expect(screen.getByText("Please enter a valid date")).toBeInTheDocument();
+    expect(screen.getByText("Please select at least one purpose")).toBeInTheDocument();
     expect(authApi.submitOnboardingStep).not.toHaveBeenCalled();
   });
 
@@ -142,7 +142,7 @@ describe("details step", () => {
     });
 
     fireEvent.click(
-      screen.getByRole("checkbox", { name: "I agree to the Terms and Conditions" }),
+      screen.getByRole("checkbox", { name: "I have read and agree to the terms" }),
     );
     fireEvent.click(screen.getByRole("button", { name: "Submit" }));
 
@@ -174,7 +174,7 @@ describe("details step", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
 
-    expect(screen.getByRole("heading", { name: "Your Details" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What are you?" })).toBeInTheDocument();
   });
 });
 
@@ -183,7 +183,7 @@ describe("saved details", () => {
     renderWithProviders(<Onboarding />, { preloaded: authenticated(termsStepUser) });
 
     expect(screen.getByText("ABC College")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Please read carefully terms and conditions then submit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Read Carefully Terms and Conditions Then Submit" }));
 
     expect(screen.getByRole("dialog", { name: "Terms and Conditions" })).toBeInTheDocument();
     expect(authApi.submitOnboardingStep).not.toHaveBeenCalled();
@@ -227,10 +227,10 @@ describe("terms modal", () => {
 
   it("keeps the checkbox and Submit disabled until the text is scrolled to the end", () => {
     renderWithProviders(<Onboarding />, { preloaded: authenticated(termsStepUser) });
-    fireEvent.click(screen.getByRole("button", { name: "Please read carefully terms and conditions then submit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Read Carefully Terms and Conditions Then Submit" }));
 
     const checkbox = screen.getByRole("checkbox", {
-      name: "I agree to the Terms and Conditions",
+      name: "I have read and agree to the terms",
     });
     expect(checkbox).toBeDisabled();
     expect(screen.getByRole("button", { name: "Submit" })).toBeDisabled();
@@ -248,17 +248,17 @@ describe("terms modal", () => {
   it("shows the server error inside the dialog", async () => {
     vi.mocked(authApi.submitOnboardingStep).mockRejectedValue(apiError("VALIDATION_ERROR", 400));
     renderWithProviders(<Onboarding />, { preloaded: authenticated(termsStepUser) });
-    fireEvent.click(screen.getByRole("button", { name: "Please read carefully terms and conditions then submit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Read Carefully Terms and Conditions Then Submit" }));
     fireEvent.scroll(screen.getByRole("region", { name: "Terms and Conditions ka text" }), {
       target: { scrollTop: 400 },
     });
     fireEvent.click(
-      screen.getByRole("checkbox", { name: "I agree to the Terms and Conditions" }),
+      screen.getByRole("checkbox", { name: "I have read and agree to the terms" }),
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Submit" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Some field are invalid.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Please check the form and try again.");
     expect(screen.getByRole("button", { name: "Submit" })).toBeEnabled();
   });
 });
@@ -272,8 +272,8 @@ describe("age gate", () => {
     fillDetails(youngDate());
     submitDetails();
 
-    expect(screen.getByRole("alert")).toHaveTextContent("FocusNest is only for adults");
-    expect(screen.getByRole("button", { name: "Remove Account" })).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("FocusNest is currently only available for adults 18+. If you are under 18, your account and data will be immediately deleted. Please correct the date if it is incorrect.");
+    expect(screen.getByRole("button", { name: "Delete Account" })).toBeInTheDocument();
     expect(authApi.submitOnboardingStep).not.toHaveBeenCalled();
   });
 
@@ -284,7 +284,7 @@ describe("age gate", () => {
 
     fill("Date of birth", "2004-03-14");
 
-    expect(screen.queryByRole("button", { name: "Remove Account" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delete Account" })).not.toBeInTheDocument();
   });
 
   it("shows the blocked screen after the server removes the account, and signs out on exit", async () => {
@@ -296,10 +296,10 @@ describe("age gate", () => {
 
     fillDetails(youngDate());
     submitDetails();
-    fireEvent.click(screen.getByRole("button", { name: "Remove Account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete Account" }));
 
     expect(
-      await screen.findByRole("heading", { name: "FocusNest is only for adults" }),
+      await screen.findByRole("heading", { name: "FocusNest only for adults" }),
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Go to Home" }));

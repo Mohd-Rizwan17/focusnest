@@ -74,8 +74,8 @@ export default function Signup() {
     if (signup.rejected.match(result)) {
       const error = result.payload;
       const fieldErrors = { ...error?.fields };
-      if (error?.code === "EMAIL_TAKEN") fieldErrors.email = error.message;
-      if (error?.code === "USERNAME_TAKEN") fieldErrors.username = error.message;
+      if (error?.code === "EMAIL_TAKEN") fieldErrors.email = "An account with this email already exists.";
+      if (error?.code === "USERNAME_TAKEN") fieldErrors.username = "This username is already taken.";
 
       if (Object.keys(fieldErrors).length > 0) {
         form.setServerErrors(fieldErrors);

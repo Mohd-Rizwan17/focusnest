@@ -25,9 +25,9 @@ describe("Login page", () => {
     submit();
 
     expect(
-      screen.getByText("Please enter your email or username"),
+      screen.getByText("Enter your email or username"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Please enter your password")).toBeInTheDocument();
+    expect(screen.getByText("Enter your password")).toBeInTheDocument();
     expect(authApi.login).not.toHaveBeenCalled();
   });
 
@@ -68,7 +68,7 @@ describe("Login page", () => {
     submit();
 
     expect(
-      await screen.findByText("Invalid email or password. Please try again."),
+      await screen.findByText("Wrong email or password. Try again."),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Password")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByRole("button", { name: "Log in" })).toBeEnabled();
@@ -82,7 +82,7 @@ describe("Login page", () => {
     fill("Password", "password123");
     submit();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("You have made too many requests. Please try again later.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("You have reached the request limit. Please try again later.");
   });
 
   it("links to signup and password recovery", () => {

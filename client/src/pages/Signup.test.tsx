@@ -34,9 +34,9 @@ describe("Signup page", () => {
 
     submit();
 
-    expect(screen.getByText("Name must be between 2 and 50 characters long")).toBeInTheDocument();
-    expect(screen.getByText("Invalid email address")).toBeInTheDocument();
-    expect(screen.getByText("Choice Security Question")).toBeInTheDocument();
+    expect(screen.getByText("Name must be between 2 and 50 characters")).toBeInTheDocument();
+    expect(screen.getByText("Please enter a valid email")).toBeInTheDocument();
+    expect(screen.getByText("Please select a security question")).toBeInTheDocument();
     expect(authApi.signup).not.toHaveBeenCalled();
   });
 
@@ -77,7 +77,7 @@ describe("Signup page", () => {
     fireEvent.blur(screen.getByLabelText("Username"));
 
     expect(authApi.isUsernameAvailable).not.toHaveBeenCalled();
-    expect(screen.getByText("Username must be between 3 and 20 characters long (a-z, 0-9, _)")).toBeInTheDocument();
+    expect(screen.getByText("Username must be between 3 and 20 characters (a-z, 0-9, _)")).toBeInTheDocument();
   });
 
   it("submits the normalized payload and signs the user in", async () => {

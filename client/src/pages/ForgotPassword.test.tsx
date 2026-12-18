@@ -36,7 +36,7 @@ describe("ForgotPassword page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 
     expect(
-      screen.getByText("Please enter your email or username"),
+      screen.getByText("Enter your email or username"),
     ).toBeInTheDocument();
     expect(authApi.getRecoveryQuestion).not.toHaveBeenCalled();
   });
@@ -77,7 +77,7 @@ describe("ForgotPassword page", () => {
 
     fillReset();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("The answer or account is incorrect.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Recovery failed. Please check your answer and try again.");
     expect(screen.getByRole("button", { name: "Reset password" })).toBeEnabled();
   });
 
