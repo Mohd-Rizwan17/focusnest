@@ -2,7 +2,7 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { setAccessToken } from "../../lib/tokenStore";
 import { parseApiError, type ApiErrorInfo } from "../../lib/errors";
 import * as authApi from "./authApi";
-import type { LoginPayload, SignupPayload, User } from "./types";
+import type { LoginPayload, OnboardingPayload, SignupPayload, User } from "./types";
 
 export type AuthStatus = "idle" | "loading" | "authenticated" | "unauthenticated";
 
@@ -57,6 +57,20 @@ export const login = createAsyncThunk<User, LoginPayload, ThunkConfig>(
   },
 );
 
+export const submitOnboarding = createAsyncThunk<User, OnboardingPayload, ThunkConfig>(
+  "auth/submitOnboarding",
+  async (payload, { rejectWithValue }) => {
+    try {
+      return await authApi.submitOnboardingStep(payload);
+    } catch (err) {
+      const error = parseApiError(err);
+      // Server account hata deta hai, ab token ka koi kaam nahi
+      if (error.code === "UNDERAGE") setAccessToken(null);
+      return rejectWithValue(error);
+    }
+  },
+);
+
 export const logout = createAsyncThunk("auth/logout", async () => {
   try {
     await authApi.logout();
@@ -90,6 +104,9 @@ const authSlice = createSlice({
       .addCase(bootstrapAuth.rejected, signedOut)
       .addCase(signup.fulfilled, (state, { payload }) => signedIn(state, payload))
       .addCase(login.fulfilled, (state, { payload }) => signedIn(state, payload))
+      .addCase(submitOnboarding.fulfilled, (state, { payload }) => {
+        state.user = payload;
+      })
       .addCase(logout.fulfilled, signedOut)
       .addCase(logout.rejected, signedOut);
   },

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { validateLogin, validateReset, validateSignup, type SignupValues } from "./validation";
+import {
+  validateDetails,
+  validateLogin,
+  validateReset,
+  validateSignup,
+  type SignupValues,
+} from "./validation";
 
 const validSignup: SignupValues = {
   name: "Mohd Rizwan",
@@ -18,7 +24,7 @@ describe("validateSignup", () => {
 
   it("flags mismatching passwords on confirmPassword", () => {
     expect(validateSignup({ ...validSignup, confirmPassword: "different1" })).toEqual({
-      confirmPassword: "Passwords do not match",
+      confirmPassword: "Passwords match nahi karte",
     });
   });
 
@@ -81,5 +87,46 @@ describe("validateReset", () => {
         validateReset({ answer: "", newPassword: "short", confirmPassword: "other" }),
       ).sort(),
     ).toEqual(["answer", "confirmPassword", "newPassword"]);
+  });
+});
+
+describe("validateDetails", () => {
+  const valid = {
+    institutionName: "ABC College",
+    course: "B.Com",
+    year: "2",
+    dateOfBirth: "2004-03-14",
+  };
+
+  it("accepts valid details", () => {
+    expect(validateDetails(valid, "college")).toEqual({});
+  });
+
+  it("requires the year for college only", () => {
+    expect(validateDetails({ ...valid, year: "" }, "college").year).toBeDefined();
+    expect(validateDetails({ ...valid, year: "" }, "institute")).toEqual({});
+  });
+
+  it("uses the right label for the institution error", () => {
+    expect(
+      validateDetails({ ...valid, institutionName: "A" }, "college").institutionName,
+    ).toContain("College");
+    expect(
+      validateDetails({ ...valid, institutionName: "A" }, "institute").institutionName,
+    ).toContain("Institute");
+  });
+
+  it.each(["", "14/03/2004", "2004-02-31", "2999-01-01", "1900-01-01"])(
+    "rejects date %s",
+    (dateOfBirth) => {
+      expect(validateDetails({ ...valid, dateOfBirth }, "college").dateOfBirth).toBeDefined();
+    },
+  );
+
+  it("does not reject a date under 18 (the page asks for confirmation instead)", () => {
+    const year = new Date().getUTCFullYear() - 10;
+    expect(
+      validateDetails({ ...valid, dateOfBirth: `${year}-06-15` }, "college").dateOfBirth,
+    ).toBeUndefined();
   });
 });

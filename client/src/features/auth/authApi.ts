@@ -4,9 +4,11 @@ import type {
   AuthData,
   LoginPayload,
   MeData,
+  OnboardingPayload,
   RecoveryQuestion,
   RecoveryResetPayload,
   SignupPayload,
+  User,
 } from "./types";
 
 export const signup = async (payload: SignupPayload) =>
@@ -37,3 +39,6 @@ export const getRecoveryQuestion = async (identifier: string) =>
 export const resetPassword = async (payload: RecoveryResetPayload) => {
   await api.post("/auth/recovery/reset", payload);
 };
+
+export const submitOnboardingStep = async (payload: OnboardingPayload) =>
+  (await api.patch<ApiSuccess<{ user: User }>>("/users/me/onboarding", payload)).data.data.user;

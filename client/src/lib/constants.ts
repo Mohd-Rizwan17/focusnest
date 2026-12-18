@@ -8,19 +8,25 @@ export const SECURITY_QUESTIONS = [
   { id: "first-phone", text: "What was the brand of your first phone?" },
 ] as const;
 
+// Server ke config/terms.ts ka version, dono jagah same rakhna
+export const TERMS_VERSION = "2026-11";
+
 export const ERROR_MESSAGES: Record<string, string> = {
-  VALIDATION_ERROR: "Some fields are invalid.",
-  HUMAN_CHECK_FAILED: "Please complete the human verification.",
-  UNAUTHORIZED: "Please log in first.",
-  TOKEN_EXPIRED: "Your session has expired. Please log in again.",
-  INVALID_CREDENTIALS: "Invalid email or password. Please try again.",
-  REFRESH_INVALID: "Your session has expired. Please log in again.",
-  RECOVERY_FAILED: "The answer or account is incorrect.",
-  FORBIDDEN: "You are not allowed to perform this action.",
-  EMAIL_TAKEN: "An account with this email already exists.",
-  USERNAME_TAKEN: "This username is already taken.",
-  CONFLICT: "There is a conflict with your request.",
-  RATE_LIMITED: "You have made too many requests. Please try again later.",
-  NETWORK_ERROR: "Unable to connect to the server. Please check your internet connection and try again.",
-  INTERNAL_ERROR: "An unexpected error occurred. Please try again later.",
+  VALIDATION_ERROR: "Please check the form and try again.",
+  HUMAN_CHECK_FAILED: "Please complete the human verification",
+  UNAUTHORIZED: "Please Login First",
+  TOKEN_EXPIRED: "Session has expired. Please login again.",
+  INVALID_CREDENTIALS: "Wrong email or password. Try again.",
+  REFRESH_INVALID: "Session has expired. Please login again.",
+  RECOVERY_FAILED: "Recovery failed. Please check your answer and try again.",
+  FORBIDDEN: "You don't have permission to do this.",
+  EMAIL_TAKEN: "This email is already registered. Please use a different email.",
+  USERNAME_TAKEN: "This username is already taken. Please choose a different username.",
+  CONFLICT: "Something went wrong. Please try again.",
+  UNDERAGE: "FocusNest is only for adults.",
+  SCHOOL_NOT_SUPPORTED_YET: "Coming Soon: For School Students. FocusNest is currently only available for college and institute students.",
+  ONBOARDING_REQUIRED: "Please complete the onboarding process.",
+  RATE_LIMITED: "You have reached the request limit. Please try again later.",
+  NETWORK_ERROR: "Network error. Please check your connection and try again.",
+  INTERNAL_ERROR: "Something went wrong. Please try again.",
 };

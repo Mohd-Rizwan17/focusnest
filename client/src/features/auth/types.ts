@@ -73,3 +73,15 @@ export interface RecoveryResetPayload {
   answer: string;
   newPassword: string;
 }
+
+export type OnboardingPayload =
+  | { step: "role"; role: "college" | "institute" }
+  | {
+      step: "details";
+      institutionName: string;
+      course: string;
+      year?: string;
+      dateOfBirth: string;
+      purposes: string[];
+    }
+  | { step: "terms"; acceptTerms: true; termsVersion: string };

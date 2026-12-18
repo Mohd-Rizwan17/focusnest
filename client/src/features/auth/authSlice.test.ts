@@ -3,7 +3,7 @@ import { createAppStore } from "../../app/store";
 import { getAccessToken, setAccessToken } from "../../lib/tokenStore";
 import { apiError, makeUser } from "../../test/fixtures";
 import * as authApi from "./authApi";
-import { bootstrapAuth, login, logout, sessionExpired } from "./authSlice";
+import { bootstrapAuth, login, logout, sessionExpired, submitOnboarding } from "./authSlice";
 
 vi.mock("./authApi");
 
@@ -79,5 +79,34 @@ describe("authSlice", () => {
     store.dispatch(sessionExpired());
 
     expect(store.getState().auth).toEqual({ status: "unauthenticated", user: null });
+  });
+
+  it("submitOnboarding replaces the stored user with the server's version", async () => {
+    const updated = makeUser({ onboarding: { step: "details" } });
+    vi.mocked(authApi.submitOnboardingStep).mockResolvedValue(updated);
+    const store = createAppStore({ auth: { status: "authenticated", user: makeUser() } });
+
+    await store.dispatch(submitOnboarding({ step: "role", role: "college" }));
+
+    expect(store.getState().auth.user?.onboarding.step).toBe("details");
+  });
+
+  it("submitOnboarding clears the access token when the account is removed for being underage", async () => {
+    vi.mocked(authApi.submitOnboardingStep).mockRejectedValue(apiError("UNDERAGE", 403));
+    setAccessToken("token-1");
+    const store = createAppStore({ auth: { status: "authenticated", user: makeUser() } });
+
+    const result = await store.dispatch(
+      submitOnboarding({
+        step: "details",
+        institutionName: "ABC",
+        course: "B.Com",
+        dateOfBirth: "2015-01-01",
+        purposes: ["skills"],
+      }),
+    );
+
+    expect(submitOnboarding.rejected.match(result) && result.payload?.code).toBe("UNDERAGE");
+    expect(getAccessToken()).toBeNull();
   });
 });
