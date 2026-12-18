@@ -128,7 +128,7 @@ export default function DetailsStep({ user, role, onBack, onUnderage }: DetailsS
             <Button variant="secondary" onClick={() => setEditing(true)}>
               Edit Details
             </Button>
-            <Button onClick={() => setTermsOpen(true)}>Accept Terms and Conditions</Button>
+            <Button onClick={() => setTermsOpen(true)}>Read Carefully Terms and Conditions Then Submit</Button>
           </div>
         </div>
       ) : (
@@ -188,7 +188,7 @@ export default function DetailsStep({ user, role, onBack, onUnderage }: DetailsS
               loading={loading}
               loadingText="Saving..."
             >
-              {underageWarning ? "Delete Account" : "Accept Terms and Conditions"}
+              {underageWarning ? "Delete Account" : "Read Carefully Terms and Conditions Then Submit"}
             </Button>
           </div>
         </form>

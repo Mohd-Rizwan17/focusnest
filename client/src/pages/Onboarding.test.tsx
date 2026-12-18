@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+﻿import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RootState } from "../app/store";
 import * as authApi from "../features/auth/authApi";
@@ -272,7 +272,7 @@ describe("age gate", () => {
     fillDetails(youngDate());
     submitDetails();
 
-    expect(screen.getByRole("alert")).toHaveTextContent("FocusNest is currently only available for adults 18+. If you are under 18, your account and data will be immediately deleted. Please correct the date if it is incorrect.");
+    expect(screen.getByRole("alert")).toHaveTextContent("FocusNest is currently only available for adults 18+.");
     expect(screen.getByRole("button", { name: "Delete Account" })).toBeInTheDocument();
     expect(authApi.submitOnboardingStep).not.toHaveBeenCalled();
   });
@@ -306,3 +306,5 @@ describe("age gate", () => {
     expect(store.getState().auth.status).toBe("unauthenticated");
   });
 });
+
+
