@@ -8,6 +8,7 @@ import Home from "../pages/Home";
 import Login from "../pages/Login";
 import NotFound from "../pages/NotFound";
 import Onboarding from "../pages/Onboarding";
+import Rooms from "../pages/Rooms";
 import Signup from "../pages/Signup";
 
 const router = createBrowserRouter([
@@ -29,6 +30,7 @@ const router = createBrowserRouter([
         children: [
           { path: "onboarding", element: <Onboarding /> },
           { path: "dashboard", element: <Dashboard /> },
+          { path: "rooms", element: <Rooms /> },
         ],
       },
       { path: "*", element: <NotFound /> },

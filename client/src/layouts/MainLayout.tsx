@@ -16,13 +16,16 @@ export default function MainLayout() {
     <div className="flex min-h-screen flex-col">
       {showHeader && (
         <header className="border-b border-line bg-card">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+          <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
             <Link to="/" className="text-lg font-semibold">
               FocusNest
             </Link>
 
             {status === "authenticated" && user ? (
               <nav aria-label="Account" className="flex items-center gap-3">
+                <Link to="/rooms" className={buttonClasses("ghost")}>
+                  Rooms
+                </Link>
                 <Link to="/dashboard" className={buttonClasses("ghost")}>
                   Dashboard
                 </Link>
