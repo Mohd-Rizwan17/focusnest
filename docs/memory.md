@@ -171,6 +171,15 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 - Step 8: rooms backend (create, mine, public, join by code, get, leave). Leave ek atomic update hai.
 - Baaki: approval join, ban/remove, timer. Agla: Step 9 rooms frontend.
 
+### 26 Dec 2026
+- Step 9a: /rooms page (my rooms, create, join by code).
+- Agla: Step 9b room page, invite link /join/:code, leave.
+
+### 26 Dec 2026
+- Step 9b: room page, invite link /join/:code, leave. Step 9 poora.
+- Pending: invite link se signup ke baad wapas lana, UI strings English cleanup.
+- Agla: join requests (approval), ban, regenerate code.
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:
