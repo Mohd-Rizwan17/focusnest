@@ -14,3 +14,15 @@ export interface CreateRoomPayload {
   visibility: Room["visibility"];
   timer: Room["settings"];
 }
+
+export interface RoomMember {
+  userId: string;
+  name: string;
+  username: string | null;
+  role: "owner" | "member";
+}
+
+export interface RoomDetails {
+  room: Room;
+  members: RoomMember[];
+}

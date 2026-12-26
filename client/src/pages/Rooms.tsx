@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import PageContainer from "../components/layout/PageContainer";
 import Alert from "../components/ui/Alert";
 import Button from "../components/ui/Button";
@@ -69,7 +70,14 @@ export default function Rooms() {
                 key={room.id}
                 className="rounded-card border border-line bg-card p-4"
               >
-                <h2 className="font-semibold">{room.name}</h2>
+                <h2 className="font-semibold">
+                  <Link
+                    to={`/rooms/${room.id}`}
+                    className="text-action hover:underline"
+                  >
+                    {room.name}
+                  </Link>
+                </h2>
                 <p className="mt-1 text-sm text-muted">
                   {room.memberCount}/{room.maxMembers} members ·{" "}
                   {room.settings.focusMin} min focus, {room.settings.breakMin}{" "}

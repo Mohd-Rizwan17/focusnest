@@ -5,9 +5,11 @@ import MainLayout from "../layouts/MainLayout";
 import Dashboard from "../pages/Dashboard";
 import ForgotPassword from "../pages/ForgotPassword";
 import Home from "../pages/Home";
+import JoinRoom from "../pages/JoinRoom";
 import Login from "../pages/Login";
 import NotFound from "../pages/NotFound";
 import Onboarding from "../pages/Onboarding";
+import Room from "../pages/Room";
 import Rooms from "../pages/Rooms";
 import Signup from "../pages/Signup";
 
@@ -31,6 +33,8 @@ const router = createBrowserRouter([
           { path: "onboarding", element: <Onboarding /> },
           { path: "dashboard", element: <Dashboard /> },
           { path: "rooms", element: <Rooms /> },
+          { path: "rooms/:roomId", element: <Room /> },
+          { path: "join/:code", element: <JoinRoom /> },
         ],
       },
       { path: "*", element: <NotFound /> },
