@@ -167,6 +167,10 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 - Step 7: onboarding UI (role cards, details + DOB, Terms popup). Phase 1 poora.
 - Agla: Phase 2 rooms backend.
 
+### 26 Dec 2026
+- Step 8: rooms backend (create, mine, public, join by code, get, leave). Leave ek atomic update hai.
+- Baaki: approval join, ban/remove, timer. Agla: Step 9 rooms frontend.
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:
