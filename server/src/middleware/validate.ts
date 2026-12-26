@@ -7,3 +7,10 @@ export const validateBody =
     req.body = schema.parse(req.body);
     next();
   };
+
+export const validateParams =
+  (schema: ZodType): RequestHandler =>
+  (req, _res, next) => {
+    schema.parse(req.params);
+    next();
+  };

@@ -61,3 +61,9 @@ export const recoveryLimiter = createRateLimiter({
   skipSuccessfulRequests: true,
   keyGenerator: recoveryKey,
 });
+// requireAuth ke baad lagana, limit user ke hisaab se
+export const joinCodeLimiter = createRateLimiter({
+  ...RATE_LIMITS.joinCode,
+  skip: skipInTests,
+  keyGenerator: (req) => req.auth?.userId ?? ipKeyGenerator(req.ip ?? ""),
+});

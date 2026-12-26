@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { globalLimiter } from "../middleware/rateLimit";
 import authRoutes from "./auth.routes";
+import roomsRoutes from "./rooms.routes";
 import usersRoutes from "./users.routes";
 
 const router = Router();
@@ -12,5 +13,6 @@ router.get("/health", (_req, res) => {
 router.use(globalLimiter);
 router.use("/auth", authRoutes);
 router.use("/users", usersRoutes);
+router.use("/rooms", roomsRoutes);
 
 export default router;

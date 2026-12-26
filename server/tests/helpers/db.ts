@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { RefreshToken } from "../../src/models/RefreshToken";
+import { Room } from "../../src/models/Room";
 import { User } from "../../src/models/User";
 
 type MemoryServer = { getUri(): string; stop(): Promise<boolean> };
@@ -13,6 +14,7 @@ export async function connectTestDb(): Promise<void> {
     memory = await MongoMemoryServer.create();
     uri = memory.getUri();
   }
+  mongoose.set("sanitizeFilter", true); // production jaisa (config/db.ts)
   await mongoose.connect(uri);
 
   if (!/test/i.test(mongoose.connection.name)) {
@@ -23,6 +25,12 @@ export async function connectTestDb(): Promise<void> {
 
   await User.createIndexes();
   await RefreshToken.collection.createIndex({ tokenHash: 1 }, { unique: true });
+  try {
+    await Room.createIndexes();
+  } catch {
+    // FerretDB jaise DB partial index support nahi karte
+    await Room.collection.createIndex({ code: 1 }, { unique: true });
+  }
 }
 
 export async function clearTestDb(): Promise<void> {
