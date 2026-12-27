@@ -14,7 +14,8 @@ const SECTIONS = [
   ],
   [
     "3. Room rules",
-    "FocusNest is a tool to help you focus. Don't use it for cheating, plagiarism, or any other unethical activities.",],
+    "FocusNest is a tool to help you focus. Don't use it for cheating, plagiarism, or any other unethical activities.",
+  ],
   [
     "4. AI helper",
     "FocusNest's AI helper is a tool to assist you in your studies. It may not always provide accurate information, so use it responsibly and verify any information it provides.",
@@ -23,12 +24,13 @@ const SECTIONS = [
     "5. Your data",
     "[PRIVACY POLICY ] We only collect necessary data and you can delete your account at any time.",
   ],
-  ["6. Changes to Terms",
-     "We may update these Terms from time to time. Significant changes will be communicated to you."
-    ],
-  ["7. Contact",
-    "[SUPPORT EMAIL] If you have any questions or concerns about these Terms, please contact us at"
-
+  [
+    "6. Changes to Terms",
+    "We may update these Terms from time to time. Significant changes will be communicated to you.",
+  ],
+  [
+    "7. Contact",
+    "[SUPPORT EMAIL] If you have any questions or concerns about these Terms, please contact us at",
   ],
 ] as const;
 
@@ -40,7 +42,13 @@ interface TermsModalProps {
   onAccept: () => void;
 }
 
-export default function TermsModal({ open, loading, error, onClose, onAccept }: TermsModalProps) {
+export default function TermsModal({
+  open,
+  loading,
+  error,
+  onClose,
+  onAccept,
+}: TermsModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [scrolledToEnd, setScrolledToEnd] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -77,12 +85,14 @@ export default function TermsModal({ open, loading, error, onClose, onAccept }: 
 
         <div
           role="region"
-          aria-label="Terms and Conditions ka text"
+          aria-label="Terms and Conditions text"
           tabIndex={0}
           ref={(element) => {
             if (element && open) checkScroll(element);
           }}
-          onScroll={(event: UIEvent<HTMLDivElement>) => checkScroll(event.currentTarget)}
+          onScroll={(event: UIEvent<HTMLDivElement>) =>
+            checkScroll(event.currentTarget)
+          }
           className="h-64 overflow-y-scroll rounded-button border border-line p-3 text-sm text-muted"
         >
           {SECTIONS.map(([title, body]) => (
@@ -94,7 +104,9 @@ export default function TermsModal({ open, loading, error, onClose, onAccept }: 
         </div>
 
         {!scrolledToEnd && (
-          <p className="text-xs text-muted">Scroll to the end to agree to the terms.</p>
+          <p className="text-xs text-muted">
+            Scroll to the end to agree to the terms.
+          </p>
         )}
 
         <label className="flex items-center gap-3 text-sm">

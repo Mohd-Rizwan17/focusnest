@@ -62,7 +62,9 @@ describe("Signup page", () => {
     fill("Username", "someone_new");
     vi.mocked(authApi.isUsernameAvailable).mockResolvedValue(true);
     fireEvent.blur(screen.getByLabelText("Username"));
-    expect(await screen.findByText("This username is already available.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("This username is available."),
+    ).toBeInTheDocument();
 
     fill("Username", "rizwan_dev");
     fireEvent.blur(screen.getByLabelText("Username"));

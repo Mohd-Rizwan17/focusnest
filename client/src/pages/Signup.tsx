@@ -37,14 +37,16 @@ export default function Signup() {
     usernameCheck.status === "checking"
       ? "Checking availability..."
       : usernameCheck.status === "available"
-        ? "This username is already available."
+        ? "This username is available."
         : usernameCheck.status === "unknown"
           ? "Availability check failed. Please try again."
           : undefined;
 
   const usernameError =
     usernameProps.error ??
-    (usernameCheck.status === "taken" ? "This username is already taken." : undefined);
+    (usernameCheck.status === "taken"
+      ? "This username is already taken."
+      : undefined);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -74,13 +76,17 @@ export default function Signup() {
     if (signup.rejected.match(result)) {
       const error = result.payload;
       const fieldErrors = { ...error?.fields };
-      if (error?.code === "EMAIL_TAKEN") fieldErrors.email = "An account with this email already exists.";
-      if (error?.code === "USERNAME_TAKEN") fieldErrors.username = "This username is already taken.";
+      if (error?.code === "EMAIL_TAKEN")
+        fieldErrors.email = "An account with this email already exists.";
+      if (error?.code === "USERNAME_TAKEN")
+        fieldErrors.username = "This username is already taken.";
 
       if (Object.keys(fieldErrors).length > 0) {
         form.setServerErrors(fieldErrors);
       } else {
-        setFormError(error?.message ?? "Something went wrong. Please try again.");
+        setFormError(
+          error?.message ?? "Something went wrong. Please try again.",
+        );
       }
 
       // Token ek baar hi chalta hai, naya human check lo
@@ -99,7 +105,11 @@ export default function Signup() {
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         {formError && <Alert variant="error">{formError}</Alert>}
 
-        <TextField {...form.fieldProps("name")} label="Full name" autoComplete="name" />
+        <TextField
+          {...form.fieldProps("name")}
+          label="Full name"
+          autoComplete="name"
+        />
         <TextField
           {...usernameProps}
           error={usernameError}
@@ -152,7 +162,12 @@ export default function Signup() {
 
         <TurnstileWidget key={widgetKey} onToken={setHumanToken} />
 
-        <Button type="submit" fullWidth loading={loading} loadingText="Creating account...">
+        <Button
+          type="submit"
+          fullWidth
+          loading={loading}
+          loadingText="Creating account..."
+        >
           Next
         </Button>
 
