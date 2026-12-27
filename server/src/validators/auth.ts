@@ -6,11 +6,11 @@ export const passwordSchema = z
   .string()
   .min(
     PASSWORD_MIN_LENGTH,
-    `Password kam se kam ${PASSWORD_MIN_LENGTH} characters ka ho`,
+    `Password must be at least ${PASSWORD_MIN_LENGTH} characters`,
   )
   .refine(
     (value) => Buffer.byteLength(value, "utf8") <= PASSWORD_MAX_BYTES,
-    `Password ${PASSWORD_MAX_BYTES} bytes se zyada nahi ho sakta`,
+    `Password must not exceed ${PASSWORD_MAX_BYTES} bytes`,
   );
 
 export const usernameSchema = z
@@ -19,7 +19,7 @@ export const usernameSchema = z
   .toLowerCase()
   .regex(
     /^[a-z0-9_]{3,20}$/,
-    "Username 3 se 20 characters ka ho (a-z, 0-9, _)",
+    "Username must be 3 to 20 characters (a-z, 0-9, _)",
   );
 
 export const signupSchema = z

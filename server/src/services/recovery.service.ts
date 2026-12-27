@@ -54,7 +54,7 @@ export async function resetPassword({
     user?.securityAnswerHash ?? DUMMY_HASH,
   );
   if (!user || !answerOk) {
-    throw new ApiError(401, "RECOVERY_FAILED", "Jawab ya account sahi nahi");
+    throw new ApiError(401, "RECOVERY_FAILED", "Incorrect answer or account");
   }
 
   await User.updateOne(

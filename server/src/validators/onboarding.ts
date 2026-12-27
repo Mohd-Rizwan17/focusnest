@@ -6,7 +6,7 @@ import { calculateAge } from "../utils/age";
 export const PURPOSES = ["exam-prep", "skills", "placement", "other"] as const;
 
 const MAX_AGE = 100;
-const INVALID_DATE = "Valid date daalo (YYYY-MM-DD)";
+const INVALID_DATE = "Enter a valid date (YYYY-MM-DD)";
 
 const dateOfBirthSchema = z
   .string()
@@ -34,31 +34,31 @@ const detailsStep = z.strictObject({
   institutionName: z
     .string()
     .trim()
-    .min(2, "Naam kam se kam 2 characters ka ho")
+    .min(2, "College or institute name must be at least 2 characters")
     .max(100),
   course: z
     .string()
     .trim()
-    .min(2, "Course kam se kam 2 characters ka ho")
+    .min(2, "Course must be at least 2 characters")
     .max(60),
   year: z.string().trim().min(1).max(20).optional(),
   dateOfBirth: dateOfBirthSchema,
   purposes: z
     .array(z.enum(PURPOSES))
-    .min(1, "Kam se kam ek purpose chuno")
+    .min(1, "Select at least one purpose")
     .max(PURPOSES.length)
     .refine(
       (values) => new Set(values).size === values.length,
-      "Purpose dobara mat daalo",
+      "Purposes must not repeat",
     ),
 });
 
 const termsStep = z.strictObject({
   step: z.literal("terms"),
-  acceptTerms: z.literal(true, "Terms accept karna zaruri hai"),
+  acceptTerms: z.literal(true, "You must accept the Terms"),
   termsVersion: z.literal(
     TERMS_VERSION,
-    "Terms ka version purana hai, page refresh karo",
+    "The Terms have changed, please refresh the page",
   ),
 });
 

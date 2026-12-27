@@ -47,13 +47,17 @@ export async function submitOnboardingStep(
 
     if (role === "college" && !input.year) {
       throw new ApiError(400, "VALIDATION_ERROR", "Invalid request data", [
-        { field: "year", message: "Year batao (jaise 2)" },
+        { field: "year", message: "Enter your year (for example, 2)" },
       ]);
     }
 
     if (calculateAge(input.dateOfBirth) < MIN_AGE) {
       await deleteUserData(userId);
-      throw new ApiError(403, "UNDERAGE", "FocusNest abhi 18+ ke liye hai");
+      throw new ApiError(
+        403,
+        "UNDERAGE",
+        "FocusNest is currently for ages 18 and above",
+      );
     }
 
     user.set({

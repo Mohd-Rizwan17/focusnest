@@ -166,7 +166,7 @@ describe("details validation", () => {
     const missingYear = await step(college, details({ year: undefined }));
     expect(missingYear.status).toBe(400);
     expect(missingYear.body.error.details).toEqual([
-      { field: "year", message: "Year batao (jaise 2)" },
+      { field: "year", message: "Enter your year (for example, 2)" },
     ]);
 
     await clearTestDb();
