@@ -184,6 +184,10 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 - Step 1a: server ke validation aur error messages English mein. client/test-errors.txt hataya.
 - Agla: Step 1b client strings.
 
+### 27 Dec 2026
+- Step 1b: client strings theek kiye (terms label, username hint, password hint). Step 1 poora.
+- Agla: Step 2a join requests backend.
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:
