@@ -11,7 +11,7 @@ const alreadyPending = () =>
     "You have already sent a request to this room",
   );
 
-const stillPending = () => ({
+export const stillPending = () => ({
   status: "pending" as const,
   expiresAt: mongoose.trusted({ $gt: new Date() }),
 });

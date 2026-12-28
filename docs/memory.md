@@ -192,6 +192,10 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 - Step 2a: JoinRequest model, approval/removed user ko 202 pending, DELETE /join-requests/:id.
 - Agla: Step 2b owner list/accept/decline.
 
+### 28 Dec 2026
+- Step 2b: owner join requests list/accept/decline, approval room API mein enable.
+- Agla: Step 2c client (approval option, waiting screen, owner requests list).
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:

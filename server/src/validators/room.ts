@@ -25,8 +25,7 @@ export const createRoomSchema = z.strictObject({
     .min(3, "Room name must be at least 3 characters")
     .max(40, "Room name must be at most 40 characters"),
   visibility: z.enum(["public", "private"]).default("private"),
-  // "approval" join requests ke step mein aayega
-  joinPolicy: z.literal("open").default("open"),
+  joinPolicy: z.enum(["open", "approval"]).default("open"),
   timer: timerSchema.prefault({}),
 });
 
@@ -41,6 +40,10 @@ export const listPublicQuerySchema = z.strictObject({
 
 export const roomIdParamSchema = z.strictObject({ roomId: objectId });
 export const requestIdParamSchema = z.strictObject({ requestId: objectId });
+export const roomRequestParamSchema = z.strictObject({
+  roomId: objectId,
+  requestId: objectId,
+});
 
 export type CreateRoomInput = z.infer<typeof createRoomSchema>;
 export type ListPublicQuery = z.infer<typeof listPublicQuerySchema>;

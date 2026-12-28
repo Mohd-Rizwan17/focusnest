@@ -10,7 +10,7 @@ import type { CreateRoomInput, ListPublicQuery } from "../validators/room";
 import { createJoinRequest } from "./joinRequest.service";
 
 const CODE_ATTEMPTS = 5;
-const lastSlot = `members.${ROOM_LIMITS.maxMembers - 1}`;
+export const lastSlot = `members.${ROOM_LIMITS.maxMembers - 1}`;
 
 const roomNotFound = () =>
   new ApiError(404, "ROOM_NOT_FOUND", "Room not found");
@@ -37,7 +37,7 @@ async function getUserWithoutCooldown(userId: string) {
 }
 
 // shortcut: parallel requests can pass this count by one or two, use a per-user counter if it matters
-async function assertRoomLimit(userId: string, plan: string) {
+export async function assertRoomLimit(userId: string, plan: string) {
   const { activeRooms } = getLimits(plan === "pro" ? "pro" : "free");
   const count = await Room.countDocuments({
     "members.userId": userId,

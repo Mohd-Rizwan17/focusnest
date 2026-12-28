@@ -1,4 +1,5 @@
 import { Router } from "express";
+import * as joinDecisionController from "../controllers/joinDecision.controller";
 import * as roomsController from "../controllers/rooms.controller";
 import { requireAuth } from "../middleware/auth";
 import { requireOnboarded } from "../middleware/onboarding";
@@ -8,6 +9,7 @@ import {
   createRoomSchema,
   joinRoomSchema,
   roomIdParamSchema,
+  roomRequestParamSchema,
 } from "../validators/room";
 
 const router = Router();
@@ -32,6 +34,22 @@ router.post(
   "/:roomId/leave",
   validateParams(roomIdParamSchema),
   roomsController.leave,
+);
+
+router.get(
+  "/:roomId/join-requests",
+  validateParams(roomIdParamSchema),
+  joinDecisionController.list,
+);
+router.post(
+  "/:roomId/join-requests/:requestId/accept",
+  validateParams(roomRequestParamSchema),
+  joinDecisionController.accept,
+);
+router.post(
+  "/:roomId/join-requests/:requestId/decline",
+  validateParams(roomRequestParamSchema),
+  joinDecisionController.decline,
 );
 
 export default router;
