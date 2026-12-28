@@ -1,5 +1,6 @@
 import type { RequestHandler } from "express";
 import { getAuthUserId } from "../middleware/auth";
+import * as joinRequestService from "../services/joinRequest.service";
 import * as roomService from "../services/room.service";
 import {
   listPublicQuerySchema,
@@ -27,11 +28,13 @@ export const listPublic: RequestHandler = async (req, res) => {
 };
 
 export const join: RequestHandler = async (req, res) => {
-  const room = await roomService.joinRoomByCode(
+  const data = await roomService.joinRoomByCode(
     getAuthUserId(req),
     (req.body as { code: string }).code,
   );
-  res.json({ success: true, data: { status: "joined", room } });
+  res
+    .status(data.status === "pending" ? 202 : 200)
+    .json({ success: true, data });
 };
 
 export const getOne: RequestHandler<{ roomId: string }> = async (req, res) => {
@@ -44,5 +47,16 @@ export const getOne: RequestHandler<{ roomId: string }> = async (req, res) => {
 
 export const leave: RequestHandler<{ roomId: string }> = async (req, res) => {
   await roomService.leaveRoom(getAuthUserId(req), req.params.roomId);
+  res.status(204).end();
+};
+
+export const cancelJoinRequest: RequestHandler<{ requestId: string }> = async (
+  req,
+  res,
+) => {
+  await joinRequestService.cancelJoinRequest(
+    getAuthUserId(req),
+    req.params.requestId,
+  );
   res.status(204).end();
 };

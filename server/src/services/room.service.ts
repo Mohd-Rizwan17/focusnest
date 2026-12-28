@@ -1,12 +1,13 @@
 import mongoose, { Types } from "mongoose";
 import { ROOM_LIMITS, getLimits } from "../config/limits";
-import { Room } from "../models/Room";
+import { Room, type RoomDoc } from "../models/Room";
 import { User } from "../models/User";
 import { ApiError } from "../utils/ApiError";
 import { isDuplicateKeyError } from "../utils/mongoErrors";
 import { toPublicRoom } from "../utils/publicRoom";
 import { generateRoomCode } from "../utils/roomCode";
 import type { CreateRoomInput, ListPublicQuery } from "../validators/room";
+import { createJoinRequest } from "./joinRequest.service";
 
 const CODE_ATTEMPTS = 5;
 const lastSlot = `members.${ROOM_LIMITS.maxMembers - 1}`;
@@ -105,14 +106,36 @@ export async function listPublicRooms({ limit, cursor }: ListPublicQuery) {
   };
 }
 
+const joined = (room: RoomDoc) => ({
+  status: "joined" as const,
+  room: toPublicRoom(room),
+});
+
+async function requestToJoin(userId: string, room: RoomDoc) {
+  if (room.members.length >= ROOM_LIMITS.maxMembers) {
+    throw new ApiError(403, "ROOM_FULL", "This room is full");
+  }
+  const request = await createJoinRequest(
+    userId,
+    room._id,
+    isBanned(room.bannedUserIds, userId),
+  );
+  return { status: "pending" as const, ...request };
+}
+
+// Removed users and approval rooms need the owner's permission
+const needsApproval = (room: RoomDoc, userId: string) =>
+  room.joinPolicy === "approval" || isBanned(room.bannedUserIds, userId);
+
 export async function joinRoomByCode(userId: string, code: string) {
   const user = await getUserWithoutCooldown(userId);
   const room = await Room.findOne({ code, status: "active" });
-  if (!room || isBanned(room.bannedUserIds, userId)) throw roomNotFound();
-  if (isMember(room.members, userId)) return toPublicRoom(room);
+  if (!room) throw roomNotFound();
+  if (isMember(room.members, userId)) return joined(room);
   await assertRoomLimit(userId, user.plan);
+  if (needsApproval(room, userId)) return requestToJoin(userId, room);
 
-  const joined = await Room.findOneAndUpdate(
+  const updated = await Room.findOneAndUpdate(
     {
       _id: room._id,
       status: "active",
@@ -127,12 +150,13 @@ export async function joinRoomByCode(userId: string, code: string) {
     },
     { returnDocument: "after" },
   );
-  if (joined) return toPublicRoom(joined);
+  if (updated) return joined(updated);
 
-  // State badal gayi: wajah dobara padh kar batao
+  // The room changed in between: read it again to find the reason
   const latest = await Room.findOne({ _id: room._id, status: "active" });
-  if (!latest || isBanned(latest.bannedUserIds, userId)) throw roomNotFound();
-  if (isMember(latest.members, userId)) return toPublicRoom(latest);
+  if (!latest) throw roomNotFound();
+  if (isMember(latest.members, userId)) return joined(latest);
+  if (needsApproval(latest, userId)) return requestToJoin(userId, latest);
   throw new ApiError(403, "ROOM_FULL", "This room is full");
 }
 

@@ -83,7 +83,7 @@ describe("rooms", () => {
 
     const other = await createUser(3);
     await Room.updateOne({ _id: id }, { $push: { bannedUserIds: other.id } });
-    expect((await join(other, code)).body.error.code).toBe("ROOM_NOT_FOUND");
+    expect((await join(other, code)).status).toBe(202);
 
     await Room.updateOne(
       { _id: id },

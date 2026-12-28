@@ -188,6 +188,10 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 - Step 1b: client strings theek kiye (terms label, username hint, password hint). Step 1 poora.
 - Agla: Step 2a join requests backend.
 
+### 28 Dec 2026
+- Step 2a: JoinRequest model, approval/removed user ko 202 pending, DELETE /join-requests/:id.
+- Agla: Step 2b owner list/accept/decline.
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:

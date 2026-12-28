@@ -40,6 +40,7 @@ export const listPublicQuerySchema = z.strictObject({
 });
 
 export const roomIdParamSchema = z.strictObject({ roomId: objectId });
+export const requestIdParamSchema = z.strictObject({ requestId: objectId });
 
 export type CreateRoomInput = z.infer<typeof createRoomSchema>;
 export type ListPublicQuery = z.infer<typeof listPublicQuerySchema>;
