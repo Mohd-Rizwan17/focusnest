@@ -3,7 +3,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import PageContainer from "../components/layout/PageContainer";
 import Alert from "../components/ui/Alert";
 import Button from "../components/ui/Button";
+import PendingRequest from "../features/rooms/PendingRequest";
 import { joinRoom } from "../features/rooms/roomsApi";
+import type { PendingJoin } from "../features/rooms/types";
 import { parseApiError } from "../lib/errors";
 
 export default function JoinRoom() {
@@ -11,6 +13,7 @@ export default function JoinRoom() {
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [pending, setPending] = useState<PendingJoin | null>(null);
   const isValidCode = /^\d{6}$/.test(code);
 
   // Link kholte hi join nahi karte, user confirm karta hai
@@ -18,8 +21,13 @@ export default function JoinRoom() {
     setError(null);
     setLoading(true);
     try {
-      const room = await joinRoom(code);
-      navigate(`/rooms/${room.id}`, { replace: true });
+      const result = await joinRoom(code);
+      if (result.status === "joined") {
+        navigate(`/rooms/${result.room.id}`, { replace: true });
+        return;
+      }
+      setPending(result);
+      setLoading(false);
     } catch (err) {
       setError(parseApiError(err).message);
       setLoading(false);
@@ -37,13 +45,24 @@ export default function JoinRoom() {
               <span className="font-mono text-ink">{code}</span>.
             </p>
             {error && <Alert variant="error">{error}</Alert>}
-            <Button
-              onClick={handleJoin}
-              loading={loading}
-              loadingText="Joining..."
-            >
-              Join room
-            </Button>
+            {pending ? (
+              <PendingRequest
+                code={code}
+                request={pending}
+                onAccepted={(room) =>
+                  navigate(`/rooms/${room.id}`, { replace: true })
+                }
+                onClose={() => setPending(null)}
+              />
+            ) : (
+              <Button
+                onClick={handleJoin}
+                loading={loading}
+                loadingText="Joining..."
+              >
+                Join room
+              </Button>
+            )}
           </>
         ) : (
           <Alert variant="error">This invite link is not valid.</Alert>

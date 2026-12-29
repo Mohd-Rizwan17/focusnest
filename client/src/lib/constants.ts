@@ -39,6 +39,9 @@ export const ERROR_MESSAGES: Record<string, string> = {
   PLAN_LIMIT_REACHED: "You have reached your active rooms limit.",
   ROOM_NOT_FOUND: "Room not found. Check the code and try again.",
   ROOM_FULL: "This room is full.",
+  JOIN_REQUEST_PENDING: "You already asked to join this room. Wait for the owner to reply.",
+  JOIN_REQUEST_NOT_FOUND: "This request has expired or was already handled.",
+  NOT_ROOM_OWNER: "Only the room owner can do this.",
   NOT_ROOM_MEMBER: "You are not a member of this room.",
   COOLDOWN_ACTIVE:
     "You cannot create or join rooms right now. Please try again later.",

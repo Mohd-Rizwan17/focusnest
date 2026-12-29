@@ -16,6 +16,7 @@ const details: RoomDetails = {
     name: "DSA Grind",
     code: "482916",
     visibility: "private",
+    joinPolicy: "open",
     ownerId: "user-1",
     memberCount: 1,
     maxMembers: 12,
@@ -68,7 +69,10 @@ describe("Room pages", () => {
   });
 
   it("joins from an invite link only after a click", async () => {
-    vi.mocked(roomsApi.joinRoom).mockResolvedValue(details.room);
+        vi.mocked(roomsApi.joinRoom).mockResolvedValue({
+          status: "joined",
+          room: details.room,
+        });
     renderAt("/join/482916");
     expect(roomsApi.joinRoom).not.toHaveBeenCalled();
 

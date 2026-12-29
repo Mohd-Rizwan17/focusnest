@@ -196,6 +196,9 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 - Step 2b: owner join requests list/accept/decline, approval room API mein enable.
 - Agla: Step 2c client (approval option, waiting screen, owner requests list).
 
+### 29 Dec 2026
+- Step 2c-1: client handles 202 join (waiting screen, cancel, 30s polling), join policy select. 94 client tests. Next: 2c-2 owner panel.
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:

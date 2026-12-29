@@ -13,6 +13,7 @@ const room: Room = {
   name: "DSA Grind",
   code: "482916",
   visibility: "private",
+  joinPolicy: "open",
   ownerId: "user-1",
   memberCount: 1,
   maxMembers: 12,
@@ -26,7 +27,7 @@ describe("Rooms", () => {
   });
 
   it("joins with a code and shows the room", async () => {
-    vi.mocked(roomsApi.joinRoom).mockResolvedValue(room);
+    vi.mocked(roomsApi.joinRoom).mockResolvedValue({ status: "joined", room });
     renderWithProviders(<Rooms />);
     await screen.findByText(/No rooms yet/);
 

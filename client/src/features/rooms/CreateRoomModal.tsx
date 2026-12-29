@@ -11,6 +11,11 @@ const VISIBILITY_OPTIONS = [
   { id: "public", text: "Anyone" },
 ] as const;
 
+const JOIN_OPTIONS = [
+  { id: "open", text: "Join directly" },
+  { id: "approval", text: "I approve each request" },
+] as const;
+
 const isWholeBetween = (value: string, min: number, max: number) => {
   const number = Number(value);
   return Number.isInteger(number) && number >= min && number <= max;
@@ -21,6 +26,7 @@ interface Values {
   visibility: string;
   focusMin: string;
   breakMin: string;
+  joinPolicy: string;
 }
 
 function validate({ name, focusMin, breakMin }: Values) {
@@ -51,6 +57,7 @@ export default function CreateRoomModal({ onClose, onCreated }: Props) {
     visibility: "private",
     focusMin: "25",
     breakMin: "5",
+    joinPolicy: "open",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -76,6 +83,7 @@ export default function CreateRoomModal({ onClose, onCreated }: Props) {
       const room = await createRoom({
         name: values.name.trim(),
         visibility: values.visibility === "public" ? "public" : "private",
+        joinPolicy: values.joinPolicy === "approval" ? "approval" : "open",
         timer: {
           focusMin: Number(values.focusMin),
           breakMin: Number(values.breakMin),
@@ -118,6 +126,14 @@ export default function CreateRoomModal({ onClose, onCreated }: Props) {
           value={values.visibility}
           onChange={set("visibility")}
           options={VISIBILITY_OPTIONS}
+          placeholder="Choose one"
+        />
+        <SelectField
+          name="joinPolicy"
+          label="How people join"
+          value={values.joinPolicy}
+          onChange={set("joinPolicy")}
+          options={JOIN_OPTIONS}
           placeholder="Choose one"
         />
         <div className="grid grid-cols-2 gap-3">

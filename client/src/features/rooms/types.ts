@@ -3,6 +3,7 @@ export interface Room {
   name: string;
   code: string;
   visibility: "public" | "private";
+  joinPolicy: "open" | "approval";
   ownerId: string;
   memberCount: number;
   maxMembers: number;
@@ -12,6 +13,7 @@ export interface Room {
 export interface CreateRoomPayload {
   name: string;
   visibility: Room["visibility"];
+  joinPolicy: Room["joinPolicy"];
   timer: Room["settings"];
 }
 
@@ -26,3 +28,11 @@ export interface RoomDetails {
   room: Room;
   members: RoomMember[];
 }
+
+export interface PendingJoin {
+  requestId: string;
+  expiresAt: number;
+}
+
+export type JoinResult =
+  { status: "joined"; room: Room } | ({ status: "pending" } & PendingJoin);
