@@ -10,7 +10,7 @@ const requestNotFound = () =>
   new ApiError(404, "JOIN_REQUEST_NOT_FOUND", "Join request not found");
 const roomFull = () => new ApiError(403, "ROOM_FULL", "This room is full");
 
-async function getOwnedRoom(userId: string, roomId: string) {
+export async function getOwnedRoom(userId: string, roomId: string) {
   const room = await Room.findOne({ _id: roomId, status: "active" });
   if (!room) throw new ApiError(404, "ROOM_NOT_FOUND", "Room not found");
   if (!room.members.some((m) => String(m.userId) === userId)) {

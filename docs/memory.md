@@ -200,7 +200,8 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 - Step 2c-1: client handles 202 join (waiting screen, cancel, 30s polling), join policy select. 94 client tests. Next: 2c-2 owner panel.
 - Step 2c done: owner join-request panel (accept/decline, 30s polling). 95 client tests. Next: remove member + ban, regenerate code, room settings/close (backend first).
 
-
+### 30 Dec 2026
+- Remove member + ban (backend) done: DELETE /rooms/:roomId/members/:userId, code rotates. 100 server tests. Next: client remove button.
 
 ## 9. Is file ko update kaise karein
 

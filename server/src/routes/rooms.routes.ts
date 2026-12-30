@@ -1,6 +1,7 @@
 import { Router } from "express";
 import * as joinDecisionController from "../controllers/joinDecision.controller";
 import * as roomsController from "../controllers/rooms.controller";
+import * as memberController from "../controllers/member.controller";
 import { requireAuth } from "../middleware/auth";
 import { requireOnboarded } from "../middleware/onboarding";
 import { joinCodeLimiter } from "../middleware/rateLimit";
@@ -10,6 +11,7 @@ import {
   joinRoomSchema,
   roomIdParamSchema,
   roomRequestParamSchema,
+  roomMemberParamSchema,
 } from "../validators/room";
 
 const router = Router();
@@ -50,6 +52,12 @@ router.post(
   "/:roomId/join-requests/:requestId/decline",
   validateParams(roomRequestParamSchema),
   joinDecisionController.decline,
+);
+
+router.delete(
+  "/:roomId/members/:userId",
+  validateParams(roomMemberParamSchema),
+  memberController.remove,
 );
 
 export default router;
