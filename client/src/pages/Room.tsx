@@ -9,6 +9,7 @@ import { parseApiError } from "../lib/errors";
 import { useAppSelector } from "../app/hooks";
 import JoinRequests from "../features/rooms/JoinRequests";
 import MemberList from "../features/rooms/MemberList";
+import NewCodeButton from "../features/rooms/NewCodeButton";
 
 export default function Room() {
   const { roomId = "" } = useParams();
@@ -111,31 +112,19 @@ export default function Room() {
         <Button variant="secondary" className="mt-3" onClick={copyLink}>
           {copied ? "Link copied" : "Copy invite link"}
         </Button>
+
+        {userId === room.ownerId && (
+          <NewCodeButton
+            roomId={room.id}
+            onChanged={() => {
+              setCopied(false);
+              setAttempt((current) => current + 1);
+            }}
+          />
+        )}
+        
       </section>
 
-      {/* <section className="mt-6 rounded-card border border-line bg-card p-4">
-        <h2 className="font-semibold">
-          Members ({members.length}/{room.maxMembers})
-        </h2>
-        <ul className="mt-2 flex flex-col gap-2">
-          {members.map((member) => (
-            <li
-              key={member.userId}
-              className="flex flex-wrap items-center gap-2 text-sm"
-            >
-              <span>{member.name}</span>
-              {member.username && (
-                <span className="text-muted">@{member.username}</span>
-              )}
-              {member.role === "owner" && (
-                <span className="rounded-full bg-action-tint px-2 py-0.5 text-xs text-action-tint-text">
-                  Owner
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section> */}
       <MemberList
         room={room}
         members={members}

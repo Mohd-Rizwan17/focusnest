@@ -47,3 +47,7 @@ export const decideJoinRequest = async (
 export const removeMember = async (roomId: string, userId: string) => {
   await api.delete(`/rooms/${roomId}/members/${userId}`);
 };
+
+export const regenerateCode = async (roomId: string) => {
+  await api.post(`/rooms/${roomId}/code/regenerate`);
+};

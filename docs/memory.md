@@ -208,6 +208,8 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 
 - Regenerate code (backend) done, client test timeout 15s. 101 server, 96 client tests. Next: regenerate button on Room page.
 
+- Regenerate code done (client + server). 97 client, 101 server tests. Next: room settings + close (backend first).
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:
