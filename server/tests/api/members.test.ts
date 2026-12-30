@@ -79,3 +79,14 @@ describe("remove member", () => {
     expect(res.status).toBe(404);
   });
 });
+
+  it("lets only the owner regenerate the code", async () => {
+    const { owner, friend, id, code } = await roomWithMember();
+    const path = `/${id}/code/regenerate`;
+
+    expect((await api(friend, "post", path)).status).toBe(403);
+    const res = await api(owner, "post", path);
+    expect(res.status).toBe(200);
+    expect(res.body.data.code).not.toBe(code);
+    expect((await api(friend, "get", `/${id}`)).status).toBe(200);
+  });

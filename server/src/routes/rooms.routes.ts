@@ -60,4 +60,10 @@ router.delete(
   memberController.remove,
 );
 
+router.post(
+  "/:roomId/code/regenerate",
+  validateParams(roomIdParamSchema),
+  roomsController.regenerateCode,
+);
+
 export default router;

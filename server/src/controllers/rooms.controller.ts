@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import { getAuthUserId } from "../middleware/auth";
 import * as joinRequestService from "../services/joinRequest.service";
 import * as roomService from "../services/room.service";
+import * as roomCodeService from "../services/roomCode.service";
 import {
   listPublicQuerySchema,
   type CreateRoomInput,
@@ -59,4 +60,15 @@ export const cancelJoinRequest: RequestHandler<{ requestId: string }> = async (
     req.params.requestId,
   );
   res.status(204).end();
+};
+
+export const regenerateCode: RequestHandler<{ roomId: string }> = async (
+  req,
+  res,
+) => {
+  const code = await roomCodeService.regenerateCode(
+    getAuthUserId(req),
+    req.params.roomId,
+  );
+  res.json({ success: true, data: { code } });
 };

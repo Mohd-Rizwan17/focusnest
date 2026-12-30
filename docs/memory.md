@@ -206,6 +206,8 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 ### 30 Dec 2026
 - Remove member + ban done (client + server). 96 client, 100 server tests. Next: regenerate code (backend first).
 
+- Regenerate code (backend) done, client test timeout 15s. 101 server, 96 client tests. Next: regenerate button on Room page.
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:

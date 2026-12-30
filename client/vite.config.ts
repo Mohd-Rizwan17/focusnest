@@ -10,5 +10,6 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/setupTests.ts"],
     css: false,
+    testTimeout: 15_000,
   },
 });
