@@ -203,6 +203,9 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 ### 30 Dec 2026
 - Remove member + ban (backend) done: DELETE /rooms/:roomId/members/:userId, code rotates. 100 server tests. Next: client remove button.
 
+### 30 Dec 2026
+- Remove member + ban done (client + server). 96 client, 100 server tests. Next: regenerate code (backend first).
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:

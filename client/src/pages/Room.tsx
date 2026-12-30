@@ -8,6 +8,7 @@ import type { RoomDetails } from "../features/rooms/types";
 import { parseApiError } from "../lib/errors";
 import { useAppSelector } from "../app/hooks";
 import JoinRequests from "../features/rooms/JoinRequests";
+import MemberList from "../features/rooms/MemberList";
 
 export default function Room() {
   const { roomId = "" } = useParams();
@@ -112,7 +113,7 @@ export default function Room() {
         </Button>
       </section>
 
-      <section className="mt-6 rounded-card border border-line bg-card p-4">
+      {/* <section className="mt-6 rounded-card border border-line bg-card p-4">
         <h2 className="font-semibold">
           Members ({members.length}/{room.maxMembers})
         </h2>
@@ -134,7 +135,16 @@ export default function Room() {
             </li>
           ))}
         </ul>
-      </section>
+      </section> */}
+      <MemberList
+        room={room}
+        members={members}
+        isOwner={userId === room.ownerId}
+        onRemoved={() => {
+          setCopied(false);
+          setAttempt((current) => current + 1);
+        }}
+      />
 
       {userId === room.ownerId && (
         <JoinRequests
