@@ -198,6 +198,9 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 
 ### 29 Dec 2026
 - Step 2c-1: client handles 202 join (waiting screen, cancel, 30s polling), join policy select. 94 client tests. Next: 2c-2 owner panel.
+- Step 2c done: owner join-request panel (accept/decline, 30s polling). 95 client tests. Next: remove member + ban, regenerate code, room settings/close (backend first).
+
+
 
 ## 9. Is file ko update kaise karein
 

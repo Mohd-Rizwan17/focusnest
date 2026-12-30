@@ -1,6 +1,12 @@
 import { api } from "../../lib/axios";
 import type { ApiSuccess } from "../auth/types";
-import type { CreateRoomPayload, JoinResult, Room, RoomDetails } from "./types";
+import type {
+  CreateRoomPayload,
+  JoinResult,
+  Room,
+  RoomDetails,
+  JoinRequestItem,
+} from "./types";
 
 export const listMyRooms = async () =>
   (await api.get<ApiSuccess<{ items: Room[] }>>("/rooms")).data.data.items;
@@ -21,4 +27,19 @@ export const getRoom = async (roomId: string) =>
 
 export const leaveRoom = async (roomId: string) => {
   await api.post(`/rooms/${roomId}/leave`);
+};
+
+export const listJoinRequests = async (roomId: string) =>
+  (
+    await api.get<ApiSuccess<{ items: JoinRequestItem[] }>>(
+      `/rooms/${roomId}/join-requests`,
+    )
+  ).data.data.items;
+
+export const decideJoinRequest = async (
+  roomId: string,
+  requestId: string,
+  decision: "accept" | "decline",
+) => {
+  await api.post(`/rooms/${roomId}/join-requests/${requestId}/${decision}`);
 };

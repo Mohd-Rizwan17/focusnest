@@ -6,10 +6,13 @@ import Button from "../components/ui/Button";
 import { getRoom, leaveRoom } from "../features/rooms/roomsApi";
 import type { RoomDetails } from "../features/rooms/types";
 import { parseApiError } from "../lib/errors";
+import { useAppSelector } from "../app/hooks";
+import JoinRequests from "../features/rooms/JoinRequests";
 
 export default function Room() {
   const { roomId = "" } = useParams();
   const navigate = useNavigate();
+    const userId = useAppSelector((state) => state.auth.user?.id);
   const [details, setDetails] = useState<RoomDetails | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [leaveError, setLeaveError] = useState<string | null>(null);
@@ -132,6 +135,13 @@ export default function Room() {
           ))}
         </ul>
       </section>
+
+      {userId === room.ownerId && (
+        <JoinRequests
+          roomId={room.id}
+          onAccepted={() => setAttempt((current) => current + 1)}
+        />
+      )}
 
       <div className="mt-6 flex flex-col items-start gap-3">
         {leaveError && <Alert variant="error">{leaveError}</Alert>}
