@@ -210,6 +210,9 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 
 - Regenerate code done (client + server). 97 client, 101 server tests. Next: room settings + close (backend first).
 
+### 31 Dec 2026
+- Room settings + close (backend) done: PATCH and DELETE /rooms/:roomId. joinPolicy is editable; closing a room declines pending requests. 107 server tests. Next: settings UI (client).
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:

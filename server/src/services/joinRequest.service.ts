@@ -76,3 +76,24 @@ export async function cancelJoinRequest(userId: string, requestId: string) {
     throw new ApiError(404, "JOIN_REQUEST_NOT_FOUND", "Join request not found");
   }
 }
+
+
+export async function declinePendingRequests(
+  roomId: string,
+  decidedBy: string,
+) {
+  await JoinRequest.updateMany(
+    { roomId, ...stillPending() },
+    { $set: { status: "declined", decidedBy, decidedAt: new Date() } },
+  );
+}
+
+export async function cancelOwnPendingRequest(
+  userId: string,
+  roomId: Types.ObjectId,
+) {
+  await JoinRequest.updateMany(
+    { roomId, userId, ...stillPending() },
+    { $set: { status: "cancelled" } },
+  );
+}

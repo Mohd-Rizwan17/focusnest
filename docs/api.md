@@ -27,12 +27,12 @@ Success ke saath `204 No Content` par body nahi hoti.
 
 ### Rate limit column
 
-| Code | Matlab |
-|---|---|
-| G | Global (100 / 15 min per IP, abhi decided number) |
-| A | Auth limiter (10 / 15 min) |
-| J | Join-by-code limiter (20 / 15 min, recommended) |
-| AI | AI burst (3 / min) + daily limit (plan se) |
+| Code | Matlab                                            |
+| ---- | ------------------------------------------------- |
+| G    | Global (100 / 15 min per IP, abhi decided number) |
+| A    | Auth limiter (10 / 15 min)                        |
+| J    | Join-by-code limiter (20 / 15 min, recommended)   |
+| AI   | AI burst (3 / min) + daily limit (plan se)        |
 
 Har endpoint par G lagta hai. Neeche sirf extra limiter likha hai.
 
@@ -81,6 +81,7 @@ Auth: No. Rate limit: G se bahar (monitor ke liye).
 Auth: No. Limiter: A.
 
 Request:
+
 ```json
 {
   "name": "Mohd Rizwan",
@@ -93,6 +94,7 @@ Request:
   "humanToken": "<Cloudflare Turnstile token>"
 }
 ```
+
 Rules: name 2 se 50, username 3 se 20 (`a-z 0-9 _`, lowercase, unique), email valid (lowercase), password 8 se 72 bytes, `confirmPassword` same (server bhi check karta hai), `securityQuestionId` config ki list se, `securityAnswer` 2 se 60 chars, `humanToken` server par Turnstile se verify. Terms ab onboarding ke aakhri step mein accept hoti hain.
 
 Response mein `user.onboarding.step = "role"`.
@@ -148,13 +150,15 @@ Email se reset (token link) v1.1 mein, email provider tay hone par.
 Auth: Yes.
 
 200:
+
 ```json
 {
-  "user": { },
+  "user": {},
   "limits": { "plan": "free", "aiPerDay": 5, "activeRooms": 3, "notes": 50 },
   "usage": { "aiToday": 3, "activeRooms": 2, "notes": 12 }
 }
 ```
+
 Dashboard ka "AI answers today: 3 of 5 used" yahin se.
 
 ### PATCH /users/me
@@ -176,6 +180,7 @@ Auth: Yes. Har call ek step save karti hai. User wapas aaye to `user.onboarding.
 Request, step `role`: `{ "step": "role", "role": "college" }`. `role`: `school` | `college` | `institute`. v1 mein `school` par `403 SCHOOL_NOT_SUPPORTED_YET`.
 
 Request, step `details`:
+
 ```json
 {
   "step": "details",
@@ -186,6 +191,7 @@ Request, step `details`:
   "purposes": ["exam-prep", "placement"]
 }
 ```
+
 Rules: institutionName 2 se 100, course 2 se 60, `purposes` 1 se 4 (`exam-prep`, `skills`, `placement`, `other`), dateOfBirth valid date. **18 se kam:** `403 UNDERAGE` aur account turant delete (v1).
 
 Request, step `terms`: `{ "step": "terms", "acceptTerms": true, "termsVersion": "2026-11" }`. `onboarding.step` = `"done"`.
@@ -205,9 +211,16 @@ Onboarding poora hone se pehle rooms, doubts, notes, stats ke endpoints `403 ONB
 Auth: Yes.
 
 Request:
+
 ```json
-{ "name": "DSA Grind", "visibility": "private", "joinPolicy": "approval", "timer": { "focusMin": 25, "breakMin": 5 } }
+{
+  "name": "DSA Grind",
+  "visibility": "private",
+  "joinPolicy": "approval",
+  "timer": { "focusMin": 25, "breakMin": 5 }
+}
 ```
+
 Rules: name 3 se 40, visibility `public`|`private`, joinPolicy `open`|`approval` (default `open`), focusMin 5 se 120, breakMin 1 se 30. **Agar focusMin 60 ya usse zyada ho to breakMin kam se kam 5** (`400 VALIDATION_ERROR`).
 
 201: `{ "room": Room }` (owner pehla member, 6-digit code mila).
@@ -248,7 +261,7 @@ Errors: `404 ROOM_NOT_FOUND`, `403 NOT_ROOM_MEMBER`.
 
 ### PATCH /rooms/:roomId
 
-Auth: Owner. Request (optional): `{ "name": "...", "visibility": "...", "timer": { "focusMin": 50, "breakMin": 10 } }`. `timer` sirf jab timer `idle` ho (warna `409 TIMER_BUSY`).
+Auth: Owner. Request (optional): `{ "name": "...", "visibility": "...", "joinPolicy": "open|approval", "timer": { "focusMin": 50, "breakMin": 10 } }`. `timer` sirf jab timer `idle` ho (warna `409 TIMER_BUSY`).
 
 200: `{ "room": Room }`. Socket: `room-updated`.
 
@@ -309,6 +322,7 @@ Auth: Yes. Mere sab rooms ke doubts. Wahi query. Dashboard ke "Doubts" page ke l
 Auth: Member. Limiter: AI (sirf `useAi: true` hone par).
 
 Request:
+
 ```json
 {
   "title": "Why does useEffect cleanup run twice?",
@@ -317,12 +331,15 @@ Request:
   "useAi": true
 }
 ```
+
 Rules: title 5 se 150, subject enum, attachment optional (code max 3000 chars, link sirf http/https), `useAi` default true.
 
 201:
+
 ```json
 { "doubt": Doubt, "ai": { "status": "generated", "remainingToday": 2 } }
 ```
+
 `ai.status`: `generated` | `skipped` (useAi false) | `limit_reached` | `unavailable`. **Doubt har haal mein post hota hai**, AI fail ho to bhi.
 
 Socket: `doubt-created`.
@@ -370,13 +387,29 @@ Bina `roomId` ke: sirf apne items. `roomId` ke saath: room ke members ko us room
 Auth: Yes.
 
 Request (note):
+
 ```json
-{ "kind": "note", "title": "useEffect cleanup", "body": "...", "subject": "React", "sourceDoubtId": "..." }
+{
+  "kind": "note",
+  "title": "useEffect cleanup",
+  "body": "...",
+  "subject": "React",
+  "sourceDoubtId": "..."
+}
 ```
+
 Request (link):
+
 ```json
-{ "kind": "link", "title": "Redux Toolkit crash course", "url": "https://...", "subject": "React", "roomId": "..." }
+{
+  "kind": "link",
+  "title": "Redux Toolkit crash course",
+  "url": "https://...",
+  "subject": "React",
+  "roomId": "..."
+}
 ```
+
 Rules: title 1 se 100, body max 5000, `url` zaruri (link ke liye), sirf http/https, `roomId` ke liye user us room ka member ho.
 
 201: `{ "note": Note }`. Errors: `403 PLAN_LIMIT_REACHED` (free: 50 items, note + link dono ginti mein).
@@ -402,6 +435,7 @@ Sab Auth: Yes. `range=week|month|year` (default week). Din aur hafte user ke `ti
 ### GET /stats/overview
 
 200:
+
 ```json
 {
   "range": "week",
@@ -414,6 +448,7 @@ Sab Auth: Yes. `range=week|month|year` (default week). Din aur hafte user ke `ti
   "byDay": [{ "day": "2026-11-20", "focusMs": 5400000 }]
 }
 ```
+
 `sessions` = poore hue pomodoros. `bestTime` `byHour` se (sabse zyada focus wali 2-ghante ki window). `byDay` dashboard ke bar chart ke liye (week: 7 entries).
 
 ### GET /stats/heatmap
@@ -435,11 +470,13 @@ Sab Auth: Yes. `range=week|month|year` (default week). Din aur hafte user ke `ti
 ### Connection
 
 ```js
-io(SOCKET_URL, { auth: { token: accessToken }, withCredentials: true })
+io(SOCKET_URL, { auth: { token: accessToken }, withCredentials: true });
 ```
+
 Handshake par JWT verify. Galat ya expired token par connect reject (`connect_error`, message `UNAUTHORIZED`). Max payload 10 KB. Rooms ke naam: `room:<roomId>`. Har user apne personal `user:<userId>` room mein bhi hota hai.
 
 **Ack format** (client to server events, callback ke saath):
+
 ```js
 { ok: true, data: { ... } }
 { ok: false, error: { code: "NOT_ROOM_OWNER", message: "..." } }
@@ -447,42 +484,42 @@ Handshake par JWT verify. Galat ya expired token par connect reject (`connect_er
 
 ### Client to Server
 
-| Event | Payload | Kaun | Ack data | Errors |
-|---|---|---|---|---|
-| `time-sync` | none | Koi bhi connected | `{ serverNow }` | |
-| `join-room` | `{ roomId }` | Member | `{ room, members, timer, serverNow }` | `NOT_ROOM_MEMBER`, `ROOM_NOT_FOUND` |
-| `leave-room` | `{ roomId }` | Member | `{}` | |
-| `timer-start` | `{ roomId }` | Owner | `{ timer, serverNow }` | `NOT_ROOM_OWNER`, `TIMER_BAD_STATE` (idle nahi hai) |
-| `timer-pause` | `{ roomId }` | Owner | `{ timer, serverNow }` | `NOT_ROOM_OWNER`, `TIMER_BAD_STATE` (running nahi) |
-| `timer-resume` | `{ roomId }` | Owner | `{ timer, serverNow }` | `NOT_ROOM_OWNER`, `TIMER_BAD_STATE` (paused nahi) |
-| `timer-reset` | `{ roomId }` | Owner | `{ timer, serverNow }` | `NOT_ROOM_OWNER` |
-| `presence-set` | `{ roomId, state?: "focusing"\|"break", subject? }` | Member | `{}` | `NOT_ROOM_MEMBER` |
-| `chat-message` | `{ roomId, body, clientId }` | Member | `{ message }` | `NOT_ROOM_MEMBER`, `VALIDATION_ERROR`, `CHAT_TOO_FAST` (1 sec gap), `CHAT_SLOW_MODE` (spam ke baad 4 sec gap) |
-| `presence-ack` | `{ roomId, checkId? }` | Member | `{}` | `NOT_ROOM_MEMBER`. `checkId` na ho to inactive se wapas aana |
+| Event          | Payload                                             | Kaun              | Ack data                              | Errors                                                                                                        |
+| -------------- | --------------------------------------------------- | ----------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `time-sync`    | none                                                | Koi bhi connected | `{ serverNow }`                       |                                                                                                               |
+| `join-room`    | `{ roomId }`                                        | Member            | `{ room, members, timer, serverNow }` | `NOT_ROOM_MEMBER`, `ROOM_NOT_FOUND`                                                                           |
+| `leave-room`   | `{ roomId }`                                        | Member            | `{}`                                  |                                                                                                               |
+| `timer-start`  | `{ roomId }`                                        | Owner             | `{ timer, serverNow }`                | `NOT_ROOM_OWNER`, `TIMER_BAD_STATE` (idle nahi hai)                                                           |
+| `timer-pause`  | `{ roomId }`                                        | Owner             | `{ timer, serverNow }`                | `NOT_ROOM_OWNER`, `TIMER_BAD_STATE` (running nahi)                                                            |
+| `timer-resume` | `{ roomId }`                                        | Owner             | `{ timer, serverNow }`                | `NOT_ROOM_OWNER`, `TIMER_BAD_STATE` (paused nahi)                                                             |
+| `timer-reset`  | `{ roomId }`                                        | Owner             | `{ timer, serverNow }`                | `NOT_ROOM_OWNER`                                                                                              |
+| `presence-set` | `{ roomId, state?: "focusing"\|"break", subject? }` | Member            | `{}`                                  | `NOT_ROOM_MEMBER`                                                                                             |
+| `chat-message` | `{ roomId, body, clientId }`                        | Member            | `{ message }`                         | `NOT_ROOM_MEMBER`, `VALIDATION_ERROR`, `CHAT_TOO_FAST` (1 sec gap), `CHAT_SLOW_MODE` (spam ke baad 4 sec gap) |
+| `presence-ack` | `{ roomId, checkId? }`                              | Member            | `{}`                                  | `NOT_ROOM_MEMBER`. `checkId` na ho to inactive se wapas aana                                                  |
 
 `clientId` client ka banaya random id hai, taaki client apna bheja message dobara na jode (duplicate se bachne ke liye).
 
 ### Server to Client
 
-| Event | Payload | Kab |
-|---|---|---|
-| `member-joined` | `{ roomId, member }` | Koi room join kare (pehla socket) |
-| `member-left` | `{ roomId, userId }` | Leave, remove, ya last socket disconnect |
-| `presence-update` | `{ roomId, userId, state, subject }` | State ya subject badle |
-| `timer-update` | `{ roomId, timer, serverNow }` | Start, pause, resume, reset |
-| `timer-phase-ended` | `{ roomId, endedPhase, nextPhase, timer, serverNow }` | Phase khatam. Client toast / awaaz |
-| `chat-message` | `{ roomId, message }` | Naya message. `message = { id, author: { id, name }, body, createdAt, clientId }` |
-| `doubt-created` | `{ roomId, doubt }` | REST se doubt bana |
-| `doubt-updated` | `{ roomId, doubt }` | Reply, AI jawab, vote, status |
-| `room-updated` | `{ room }` | Rename, visibility, timer settings |
-| `owner-changed` | `{ roomId, ownerId }` | Owner ne leave kiya |
-| `room-closed` | `{ roomId }` | Room band |
-| `member-removed` | `{ roomId, reason: "removed"\|"inactive" }` | Sirf us user ko (`user:<id>` par). Client room se bahar |
-| `presence-check` | `{ roomId, checkId, expiresAt }` | Focusing members ko (60 min+ timer). Client popup dikhata hai, 15 sec |
-| `member-inactive` | `{ roomId, userId }` | Sirf owner ko, jab koi check miss kare |
-| `join-request-created` | `{ roomId, request }` | Owner ko (`user:<ownerId>`) |
-| `join-request-decided` | `{ roomId, requestId, status: "accepted"\|"declined" }` | Requester ko (`user:<id>`) |
-| `server-error` | `{ code, message }` | Server ki taraf se aaya error (jaise rate limit) |
+| Event                  | Payload                                                 | Kab                                                                               |
+| ---------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `member-joined`        | `{ roomId, member }`                                    | Koi room join kare (pehla socket)                                                 |
+| `member-left`          | `{ roomId, userId }`                                    | Leave, remove, ya last socket disconnect                                          |
+| `presence-update`      | `{ roomId, userId, state, subject }`                    | State ya subject badle                                                            |
+| `timer-update`         | `{ roomId, timer, serverNow }`                          | Start, pause, resume, reset                                                       |
+| `timer-phase-ended`    | `{ roomId, endedPhase, nextPhase, timer, serverNow }`   | Phase khatam. Client toast / awaaz                                                |
+| `chat-message`         | `{ roomId, message }`                                   | Naya message. `message = { id, author: { id, name }, body, createdAt, clientId }` |
+| `doubt-created`        | `{ roomId, doubt }`                                     | REST se doubt bana                                                                |
+| `doubt-updated`        | `{ roomId, doubt }`                                     | Reply, AI jawab, vote, status                                                     |
+| `room-updated`         | `{ room }`                                              | Rename, visibility, timer settings                                                |
+| `owner-changed`        | `{ roomId, ownerId }`                                   | Owner ne leave kiya                                                               |
+| `room-closed`          | `{ roomId }`                                            | Room band                                                                         |
+| `member-removed`       | `{ roomId, reason: "removed"\|"inactive" }`             | Sirf us user ko (`user:<id>` par). Client room se bahar                           |
+| `presence-check`       | `{ roomId, checkId, expiresAt }`                        | Focusing members ko (60 min+ timer). Client popup dikhata hai, 15 sec             |
+| `member-inactive`      | `{ roomId, userId }`                                    | Sirf owner ko, jab koi check miss kare                                            |
+| `join-request-created` | `{ roomId, request }`                                   | Owner ko (`user:<ownerId>`)                                                       |
+| `join-request-decided` | `{ roomId, requestId, status: "accepted"\|"declined" }` | Requester ko (`user:<id>`)                                                        |
+| `server-error`         | `{ code, message }`                                     | Server ki taraf se aaya error (jaise rate limit)                                  |
 
 ### Typical flow
 
@@ -504,19 +541,19 @@ Reconnect par client phir se `join-room` bhejta hai (state wapas aa jaati hai).
 
 ## 10. Status codes ka saar
 
-| Code | Kab |
-|---|---|
-| 200 | OK |
-| 201 | Bana (signup, room, doubt, note, reply, AI) |
-| 204 | Kaam hua, body nahi (delete, logout, leave) |
-| 400 | Validation |
-| 401 | Login nahi / token galat |
-| 403 | Permission ya plan limit |
-| 404 | Mila nahi |
-| 409 | Conflict (email taken, timer busy) |
-| 429 | Rate limit |
-| 503 | AI provider band |
-| 500 | Server error |
+| Code | Kab                                         |
+| ---- | ------------------------------------------- |
+| 200  | OK                                          |
+| 201  | Bana (signup, room, doubt, note, reply, AI) |
+| 204  | Kaam hua, body nahi (delete, logout, leave) |
+| 400  | Validation                                  |
+| 401  | Login nahi / token galat                    |
+| 403  | Permission ya plan limit                    |
+| 404  | Mila nahi                                   |
+| 409  | Conflict (email taken, timer busy)          |
+| 429  | Rate limit                                  |
+| 503  | AI provider band                            |
+| 500  | Server error                                |
 
 ## 11. Doc consistency ke liye notes
 

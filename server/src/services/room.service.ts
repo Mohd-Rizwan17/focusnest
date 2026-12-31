@@ -7,7 +7,11 @@ import { isDuplicateKeyError } from "../utils/mongoErrors";
 import { toPublicRoom } from "../utils/publicRoom";
 import { generateRoomCode } from "../utils/roomCode";
 import type { CreateRoomInput, ListPublicQuery } from "../validators/room";
-import { createJoinRequest } from "./joinRequest.service";
+import {
+  cancelOwnPendingRequest,
+  createJoinRequest,
+  declinePendingRequests,
+} from "./joinRequest.service";
 
 const CODE_ATTEMPTS = 5;
 export const lastSlot = `members.${ROOM_LIMITS.maxMembers - 1}`;
@@ -150,7 +154,10 @@ export async function joinRoomByCode(userId: string, code: string) {
     },
     { returnDocument: "after" },
   );
-  if (updated) return joined(updated);
+    if (updated) {
+      await cancelOwnPendingRequest(userId, updated._id);
+      return joined(updated);
+    }
 
   // The room changed in between: read it again to find the reason
   const latest = await Room.findOne({ _id: room._id, status: "active" });
@@ -246,5 +253,10 @@ export async function leaveRoom(userId: string, roomId: string) {
   if (result.matchedCount === 0) {
     const exists = await Room.exists({ _id: roomId, status: "active" });
     throw exists ? notMember() : roomNotFound();
+  }
+
+  // The last member left, so the room closed: nobody can decide its requests now
+  if (!(await Room.exists({ _id: roomId, status: "active" }))) {
+    await declinePendingRequests(roomId, userId);
   }
 }
