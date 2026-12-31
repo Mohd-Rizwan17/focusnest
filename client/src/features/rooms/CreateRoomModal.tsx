@@ -22,34 +22,34 @@ import type { Room } from "./types";
 //   { id: "approval", text: "I approve each request" },
 // ] as const;
 
-const isWholeBetween = (value: string, min: number, max: number) => {
-  const number = Number(value);
-  return Number.isInteger(number) && number >= min && number <= max;
-};
+// const isWholeBetween = (value: string, min: number, max: number) => {
+//   const number = Number(value);
+//   return Number.isInteger(number) && number >= min && number <= max;
+// };
 
-interface Values {
-  name: string;
-  visibility: string;
-  focusMin: string;
-  breakMin: string;
-  joinPolicy: string;
-}
+// interface Values {
+//   name: string;
+//   visibility: string;
+//   focusMin: string;
+//   breakMin: string;
+//   joinPolicy: string;
+// }
 
-function validate({ name, focusMin, breakMin }: Values) {
-  const errors: Record<string, string> = {};
-  const length = name.trim().length;
-  if (length < 3 || length > 40)
-    errors.name = "Room name must be 3 to 40 characters";
-  if (!isWholeBetween(focusMin, 5, 120))
-    errors.focusMin = "Enter 5 to 120 minutes";
-  if (!isWholeBetween(breakMin, 1, 30))
-    errors.breakMin = "Enter 1 to 30 minutes";
-  else if (Number(focusMin) >= 60 && Number(breakMin) < 5) {
-    errors.breakMin =
-      "Break must be at least 5 minutes for a focus of 60 minutes or more";
-  }
-  return errors;
-}
+// function validate({ name, focusMin, breakMin }: Values) {
+//   const errors: Record<string, string> = {};
+//   const length = name.trim().length;
+//   if (length < 3 || length > 40)
+//     errors.name = "Room name must be 3 to 40 characters";
+//   if (!isWholeBetween(focusMin, 5, 120))
+//     errors.focusMin = "Enter 5 to 120 minutes";
+//   if (!isWholeBetween(breakMin, 1, 30))
+//     errors.breakMin = "Enter 1 to 30 minutes";
+//   else if (Number(focusMin) >= 60 && Number(breakMin) < 5) {
+//     errors.breakMin =
+//       "Break must be at least 5 minutes for a focus of 60 minutes or more";
+//   }
+//   return errors;
+// }
 
 interface Props {
   onClose: () => void;
