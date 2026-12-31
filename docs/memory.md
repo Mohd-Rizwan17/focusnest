@@ -213,6 +213,8 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 ### 31 Dec 2026
 - Room settings + close (backend) done: PATCH and DELETE /rooms/:roomId. joinPolicy is editable; closing a room declines pending requests. 107 server tests. Next: settings UI (client).
 
+- Room settings + close (client) done: owner can edit name, visibility, join policy, timer and close the room. 99 client, 107 server tests. Next: synced timer with Socket.io (backend first).
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:

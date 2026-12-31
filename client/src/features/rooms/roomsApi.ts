@@ -6,6 +6,7 @@ import type {
   Room,
   RoomDetails,
   JoinRequestItem,
+  UpdateRoomPayload,
 } from "./types";
 
 export const listMyRooms = async () =>
@@ -50,4 +51,13 @@ export const removeMember = async (roomId: string, userId: string) => {
 
 export const regenerateCode = async (roomId: string) => {
   await api.post(`/rooms/${roomId}/code/regenerate`);
+};
+
+
+export const updateRoom = async (roomId: string, payload: UpdateRoomPayload) =>
+  (await api.patch<ApiSuccess<{ room: Room }>>(`/rooms/${roomId}`, payload))
+    .data.data.room;
+
+export const closeRoom = async (roomId: string) => {
+  await api.delete(`/rooms/${roomId}`);
 };

@@ -17,6 +17,8 @@ export interface CreateRoomPayload {
   timer: Room["settings"];
 }
 
+export type UpdateRoomPayload = Partial<CreateRoomPayload>;
+
 export interface RoomMember {
   userId: string;
   name: string;
@@ -37,8 +39,8 @@ export interface PendingJoin {
 export type JoinResult =
   { status: "joined"; room: Room } | ({ status: "pending" } & PendingJoin);
 
-  export interface JoinRequestItem {
-    id: string;
-    user: { id: string; name: string; username: string | null };
-    wasRemoved: boolean;
-  }
+export interface JoinRequestItem {
+  id: string;
+  user: { id: string; name: string; username: string | null };
+  wasRemoved: boolean;
+}

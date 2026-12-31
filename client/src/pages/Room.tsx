@@ -10,6 +10,7 @@ import { useAppSelector } from "../app/hooks";
 import JoinRequests from "../features/rooms/JoinRequests";
 import MemberList from "../features/rooms/MemberList";
 import NewCodeButton from "../features/rooms/NewCodeButton";
+import RoomSettings from "../features/rooms/RoomSettings";
 
 export default function Room() {
   const { roomId = "" } = useParams();
@@ -122,7 +123,6 @@ export default function Room() {
             }}
           />
         )}
-        
       </section>
 
       <MemberList
@@ -139,6 +139,14 @@ export default function Room() {
         <JoinRequests
           roomId={room.id}
           onAccepted={() => setAttempt((current) => current + 1)}
+        />
+      )}
+
+      {userId === room.ownerId && (
+        <RoomSettings
+          room={room}
+          onSaved={(updated) => setDetails({ room: updated, members })}
+          onClosed={() => navigate("/rooms", { replace: true })}
         />
       )}
 

@@ -3,18 +3,24 @@ import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
 import { SelectField, TextField } from "../../components/ui/TextField";
 import { parseApiError } from "../../lib/errors";
+import {
+  JOIN_OPTIONS,
+  VISIBILITY_OPTIONS,
+  validateRoomForm,
+  type RoomFormValues,
+} from "./roomForm";
 import { createRoom } from "./roomsApi";
 import type { Room } from "./types";
 
-const VISIBILITY_OPTIONS = [
-  { id: "private", text: "Only with code" },
-  { id: "public", text: "Anyone" },
-] as const;
+// const VISIBILITY_OPTIONS = [
+//   { id: "private", text: "Only with code" },
+//   { id: "public", text: "Anyone" },
+// ] as const;
 
-const JOIN_OPTIONS = [
-  { id: "open", text: "Join directly" },
-  { id: "approval", text: "I approve each request" },
-] as const;
+// const JOIN_OPTIONS = [
+//   { id: "open", text: "Join directly" },
+//   { id: "approval", text: "I approve each request" },
+// ] as const;
 
 const isWholeBetween = (value: string, min: number, max: number) => {
   const number = Number(value);
@@ -52,7 +58,7 @@ interface Props {
 
 export default function CreateRoomModal({ onClose, onCreated }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [values, setValues] = useState<Values>({
+  const [values, setValues] = useState<RoomFormValues>({
     name: "",
     visibility: "private",
     focusMin: "25",
@@ -68,12 +74,12 @@ export default function CreateRoomModal({ onClose, onCreated }: Props) {
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
 
-  const set = (field: keyof Values) => (value: string) =>
+  const set = (field: keyof RoomFormValues) => (value: string) =>
     setValues((current) => ({ ...current, [field]: value }));
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    const found = validate(values);
+    const found = validateRoomForm(values);
     setErrors(found);
     setFormError(null);
     if (Object.keys(found).length > 0) return;
