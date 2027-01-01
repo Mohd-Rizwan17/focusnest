@@ -3,6 +3,7 @@ import { getAuthUserId } from "../middleware/auth";
 import * as joinRequestService from "../services/joinRequest.service";
 import * as roomService from "../services/room.service";
 import * as roomCodeService from "../services/roomCode.service";
+import { dropFromRoom, emitToRoom } from "../sockets/io";
 import {
   listPublicQuerySchema,
   type CreateRoomInput,
@@ -47,7 +48,11 @@ export const getOne: RequestHandler<{ roomId: string }> = async (req, res) => {
 };
 
 export const leave: RequestHandler<{ roomId: string }> = async (req, res) => {
-  await roomService.leaveRoom(getAuthUserId(req), req.params.roomId);
+  const userId = getAuthUserId(req);
+  const { roomId } = req.params;
+  await roomService.leaveRoom(userId, roomId);
+  dropFromRoom(userId, roomId);
+  emitToRoom(roomId, "member-left", { roomId, userId });
   res.status(204).end();
 };
 

@@ -2,19 +2,26 @@ import http from "node:http";
 import { app } from "./app";
 import { env } from "./config/env";
 import { connectDb, disconnectDb } from "./config/db";
+import { createSocketServer } from "./sockets";
+import { clearAllTimers, restoreTimers } from "./sockets/timers";
 import { logger } from "./utils/logger";
 
 async function start(): Promise<void> {
   await connectDb();
 
   const server = http.createServer(app);
+  const io = createSocketServer(server);
+  await restoreTimers();
+
   server.listen(env.PORT, () => {
     logger.info(`Server running on port http://localhost:${env.PORT}`);
   });
 
   const shutdown = (signal: string) => {
     logger.info(`${signal} received, shutting down`);
-    server.close(async () => {
+    clearAllTimers();
+    // Closes the socket connections and the HTTP server
+    void io.close(async () => {
       await disconnectDb();
       process.exit(0);
     });

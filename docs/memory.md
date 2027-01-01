@@ -215,6 +215,9 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 
 - Room settings + close (client) done: owner can edit name, visibility, join policy, timer and close the room. 99 client, 107 server tests. Next: synced timer with Socket.io (backend first).
 
+### 01 Jan 2027
+- Socket.io timer (backend) done: token auth, join/leave room, owner timer controls, auto break, restore after restart, removed members are dropped. 114 server tests. Next: presence and focus sessions (backend), then timer UI.
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:
