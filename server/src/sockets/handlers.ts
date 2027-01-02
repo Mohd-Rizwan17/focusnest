@@ -1,11 +1,13 @@
 import type { Socket } from "socket.io";
 import { ZodError, type ZodType } from "zod";
+import { setSubject } from "../services/member.service";
 import { getRoomForMember } from "../services/room.service";
 import { applyTimerAction, type TimerAction } from "../services/timer.service";
 import { ApiError, type ErrorCode } from "../utils/ApiError";
 import { logger } from "../utils/logger";
-import { roomIdParamSchema } from "../validators/room";
+import { presenceSetSchema, roomIdParamSchema } from "../validators/room";
 import { emitToRoom, roomChannel } from "./io";
+import { addSocket, getPresence, removeSocket, withPresence } from "./presence";
 import { scheduleTimer, syncTimer } from "./timers";
 
 const EVENT_LIMIT = { windowMs: 10_000, max: 40 };
@@ -64,21 +66,76 @@ export function registerHandlers(socket: Socket) {
     (ack as Ack)({ ok: true, data: { serverNow: Date.now() } });
   });
 
+  const goOffline = (roomId: string) => {
+    if (!removeSocket(roomId, userId, socket.id)) return;
+    socket.to(roomChannel(roomId)).emit("presence-update", {
+      roomId,
+      userId,
+      state: "offline",
+    });
+  };
+
   on("join-room", roomIdParamSchema, async ({ roomId }) => {
     const { room, members } = await getRoomForMember(userId, roomId);
-    await socket.join(roomChannel(roomId));
+    const channel = roomChannel(roomId);
+    await socket.join(channel);
     const timer = (await syncTimer(roomId)) ?? room.timer;
+
+    // Removed from the room or disconnected while we were reading
+    const me = members.find((member) => member.userId === userId);
+    if (!me || !socket.rooms.has(channel)) {
+      throw new ApiError(
+        403,
+        "NOT_ROOM_MEMBER",
+        "You are not a member of this room",
+      );
+    }
+    const isFirst = addSocket(roomId, userId, socket.id, me.subject);
+    const present = withPresence(roomId, members);
+    if (isFirst) {
+      socket.to(channel).emit("member-joined", {
+        roomId,
+        member: present.find((member) => member.userId === userId),
+      });
+    }
     return {
       room: { ...room, timer },
-      members,
+      members: present,
       timer,
       serverNow: Date.now(),
     };
   });
 
   on("leave-room", roomIdParamSchema, async ({ roomId }) => {
+    goOffline(roomId);
     await socket.leave(roomChannel(roomId));
     return {};
+  });
+
+  on("presence-set", presenceSetSchema, async ({ roomId, state, subject }) => {
+    const presence = getPresence(roomId, userId);
+    if (!presence?.sockets.has(socket.id)) {
+      throw new ApiError(403, "NOT_ROOM_MEMBER", "Join the room first");
+    }
+    if (subject) {
+      await setSubject(userId, roomId, subject);
+      presence.subject = subject;
+    }
+    if (state) presence.state = state;
+    emitToRoom(roomId, "presence-update", {
+      roomId,
+      userId,
+      state: presence.state,
+      subject: presence.subject,
+    });
+    return {};
+  });
+
+  socket.on("disconnecting", () => {
+    const prefix = roomChannel("");
+    for (const channel of socket.rooms) {
+      if (channel.startsWith(prefix)) goOffline(channel.slice(prefix.length));
+    }
   });
 
   const timerEvent = (action: TimerAction) =>

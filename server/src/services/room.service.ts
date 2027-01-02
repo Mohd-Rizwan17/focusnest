@@ -194,6 +194,7 @@ export async function getRoomForMember(userId: string, roomId: string) {
 // Ek hi atomic update: member hatao, ownership do, khali room band karo
 export async function leaveRoom(userId: string, roomId: string) {
   const uid = new Types.ObjectId(userId);
+  const before = await Room.findById(roomId).select("ownerId");
   const result = await Room.updateOne(
     { _id: roomId, status: "active", "members.userId": uid },
     [
@@ -255,8 +256,14 @@ export async function leaveRoom(userId: string, roomId: string) {
     throw exists ? notMember() : roomNotFound();
   }
 
+  const room = await Room.findOne({ _id: roomId, status: "active" }).select(
+    "ownerId",
+  );
   // The last member left, so the room closed: nobody can decide its requests now
-  if (!(await Room.exists({ _id: roomId, status: "active" }))) {
+  if (!room) {
     await declinePendingRequests(roomId, userId);
+    return { newOwnerId: null };
   }
+  const wasOwner = String(before?.ownerId) === userId;
+  return { newOwnerId: wasOwner ? String(room.ownerId) : null };
 }

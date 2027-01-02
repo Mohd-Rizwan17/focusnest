@@ -4,6 +4,7 @@ import * as joinRequestService from "../services/joinRequest.service";
 import * as roomService from "../services/room.service";
 import * as roomCodeService from "../services/roomCode.service";
 import { dropFromRoom, emitToRoom } from "../sockets/io";
+import { withPresence } from "../sockets/presence";
 import {
   listPublicQuerySchema,
   type CreateRoomInput,
@@ -44,15 +45,19 @@ export const getOne: RequestHandler<{ roomId: string }> = async (req, res) => {
     getAuthUserId(req),
     req.params.roomId,
   );
-  res.json({ success: true, data });
+  const members = withPresence(req.params.roomId, data.members);
+  res.json({ success: true, data: { ...data, members } });
 };
 
 export const leave: RequestHandler<{ roomId: string }> = async (req, res) => {
   const userId = getAuthUserId(req);
   const { roomId } = req.params;
-  await roomService.leaveRoom(userId, roomId);
+  const { newOwnerId } = await roomService.leaveRoom(userId, roomId);
   dropFromRoom(userId, roomId);
   emitToRoom(roomId, "member-left", { roomId, userId });
+  if (newOwnerId) {
+    emitToRoom(roomId, "owner-changed", { roomId, ownerId: newOwnerId });
+  }
   res.status(204).end();
 };
 

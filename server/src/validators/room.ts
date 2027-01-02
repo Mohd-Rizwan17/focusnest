@@ -59,6 +59,22 @@ export const listPublicQuerySchema = z.strictObject({
 });
 
 export const roomIdParamSchema = z.strictObject({ roomId: objectId });
+export const SUBJECTS = [
+  "DSA",
+  "React",
+  "Node",
+  "JavaScript",
+  "Other",
+] as const;
+
+export const presenceSetSchema = z
+  .strictObject({
+    roomId: objectId,
+    state: z.enum(["focusing", "break"]).optional(),
+    subject: z.enum(SUBJECTS).optional(),
+  })
+  .refine((data) => data.state || data.subject, "Nothing to update");
+  
 export const requestIdParamSchema = z.strictObject({ requestId: objectId });
 export const roomMemberParamSchema = z.strictObject({
   roomId: objectId,

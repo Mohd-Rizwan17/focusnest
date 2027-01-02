@@ -223,6 +223,11 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 - Added missing timer unit tests. Server tests: 114.
 - Next: presence + focus sessions (backend).
 
+### 2027-01-02 (presence)
+- Presence in memory: member-joined, presence-set, presence-update (offline included), owner-changed.
+- api.md updated: disconnect sends presence-update, not member-left.
+- Server tests: 117. Next: Session model + focus time flush.
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:

@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import { ApiError } from "../utils/ApiError";
 import { getOwnedRoom } from "./joinDecision.service";
 import { updateWithNewCode } from "./roomCode.service";
+import { Room } from "../models/Room";
 
 export async function removeMember(
   ownerId: string,
@@ -27,4 +28,22 @@ export async function removeMember(
     },
   );
   if (!code) throw new ApiError(404, "NOT_FOUND", "Member not found");
+}
+
+export async function setSubject(
+  userId: string,
+  roomId: string,
+  subject: string,
+) {
+  const result = await Room.updateOne(
+    { _id: roomId, status: "active", "members.userId": userId },
+    { $set: { "members.$.subject": subject } },
+  );
+  if (result.matchedCount === 0) {
+    throw new ApiError(
+      403,
+      "NOT_ROOM_MEMBER",
+      "You are not a member of this room",
+    );
+  }
 }

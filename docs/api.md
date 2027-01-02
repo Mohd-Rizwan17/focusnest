@@ -504,8 +504,8 @@ Handshake par JWT verify. Galat ya expired token par connect reject (`connect_er
 | Event                  | Payload                                                 | Kab                                                                               |
 | ---------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `member-joined`        | `{ roomId, member }`                                    | Koi room join kare (pehla socket)                                                 |
-| `member-left`          | `{ roomId, userId }`                                    | Leave, remove, ya last socket disconnect                                          |
-| `presence-update`      | `{ roomId, userId, state, subject }`                    | State ya subject badle                                                            |
+| `member-left`          | `{ roomId, userId }`                                    | Leave ya remove (membership khatam)                                               |
+| `presence-update`      | `{ roomId, userId, state, subject? }`                   | State ya subject badle, ya last socket disconnect (`state: "offline"`)            |
 | `timer-update`         | `{ roomId, timer, serverNow }`                          | Start, pause, resume, reset                                                       |
 | `timer-phase-ended`    | `{ roomId, endedPhase, nextPhase, timer, serverNow }`   | Phase khatam. Client toast / awaaz                                                |
 | `chat-message`         | `{ roomId, message }`                                   | Naya message. `message = { id, author: { id, name }, body, createdAt, clientId }` |

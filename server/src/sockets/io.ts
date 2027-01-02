@@ -1,4 +1,5 @@
 import type { Server } from "socket.io";
+import { clearRoom, removeUser } from "./presence";
 
 let io: Server | null = null;
 
@@ -19,9 +20,11 @@ export function emitToUser(userId: string, event: string, payload: object) {
 }
 
 export function dropFromRoom(userId: string, roomId: string) {
+  removeUser(roomId, userId);
   io?.in(userChannel(userId)).socketsLeave(roomChannel(roomId));
 }
 
 export function emptyRoom(roomId: string) {
+  clearRoom(roomId);
   io?.in(roomChannel(roomId)).socketsLeave(roomChannel(roomId));
 }
