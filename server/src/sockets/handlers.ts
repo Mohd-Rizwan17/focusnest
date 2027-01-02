@@ -6,6 +6,7 @@ import { applyTimerAction, type TimerAction } from "../services/timer.service";
 import { ApiError, type ErrorCode } from "../utils/ApiError";
 import { logger } from "../utils/logger";
 import { presenceSetSchema, roomIdParamSchema } from "../validators/room";
+import { checkpointMember, flushRoom } from "./focus";
 import { emitToRoom, roomChannel } from "./io";
 import { addSocket, getPresence, removeSocket, withPresence } from "./presence";
 import { scheduleTimer, syncTimer } from "./timers";
@@ -66,13 +67,15 @@ export function registerHandlers(socket: Socket) {
     (ack as Ack)({ ok: true, data: { serverNow: Date.now() } });
   });
 
-  const goOffline = (roomId: string) => {
-    if (!removeSocket(roomId, userId, socket.id)) return;
+  const goOffline = async (roomId: string) => {
+    const left = removeSocket(roomId, userId, socket.id);
+    if (!left) return;
     socket.to(roomChannel(roomId)).emit("presence-update", {
       roomId,
       userId,
       state: "offline",
     });
+    await checkpointMember(roomId, userId, left);
   };
 
   on("join-room", roomIdParamSchema, async ({ roomId }) => {
@@ -107,7 +110,7 @@ export function registerHandlers(socket: Socket) {
   });
 
   on("leave-room", roomIdParamSchema, async ({ roomId }) => {
-    goOffline(roomId);
+    await goOffline(roomId);
     await socket.leave(roomChannel(roomId));
     return {};
   });
@@ -117,6 +120,8 @@ export function registerHandlers(socket: Socket) {
     if (!presence?.sockets.has(socket.id)) {
       throw new ApiError(403, "NOT_ROOM_MEMBER", "Join the room first");
     }
+    // Time so far belongs to the old state and subject
+    await checkpointMember(roomId, userId, presence);
     if (subject) {
       await setSubject(userId, roomId, subject);
       presence.subject = subject;
@@ -134,16 +139,19 @@ export function registerHandlers(socket: Socket) {
   socket.on("disconnecting", () => {
     const prefix = roomChannel("");
     for (const channel of socket.rooms) {
-      if (channel.startsWith(prefix)) goOffline(channel.slice(prefix.length));
+      if (channel.startsWith(prefix)) {
+        void goOffline(channel.slice(prefix.length));
+      }
     }
   });
 
   const timerEvent = (action: TimerAction) =>
     on(`timer-${action}`, roomIdParamSchema, async ({ roomId }) => {
       // A phase may have ended just before this click
-      await syncTimer(roomId);
+      const before = await syncTimer(roomId);
       const timer = await applyTimerAction(userId, roomId, action);
       scheduleTimer(roomId, timer);
+      if (before) await flushRoom(roomId, before);
       const update = { timer, serverNow: Date.now() };
       emitToRoom(roomId, "timer-update", { roomId, ...update });
       return update;

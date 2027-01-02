@@ -37,6 +37,11 @@ async function saveTimer(room: RoomDoc, next: TimerState) {
   return result.matchedCount === 1;
 }
 
+export async function getTimer(roomId: string) {
+  const room = await Room.findOne({ _id: roomId, status: "active" });
+  return room ? readTimer(room) : null;
+}
+
 export async function resolveTimer(roomId: string) {
   const room = await Room.findOne({ _id: roomId, status: "active" });
   if (!room) return null;
@@ -47,10 +52,10 @@ export async function resolveTimer(roomId: string) {
     room.settings?.breakMin ?? 5,
     Date.now(),
   );
-  if (ended.length === 0) return { timer, ended };
+  if (ended.length === 0) return { timer, ended, previous: current };
   // Someone else resolved it first: they also announce the phase change
   if (!(await saveTimer(room, timer))) return resolveTimer(roomId);
-  return { timer, ended };
+  return { timer, ended, previous: current };
 }
 
 function nextTimer(

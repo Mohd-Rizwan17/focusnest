@@ -4,6 +4,8 @@ export interface Presence {
   sockets: Set<string>;
   state: PresenceState;
   subject: string | null;
+  joinedAt: number;
+  checkpointAt: number;
 }
 
 // Lives in memory, so everyone is offline after a restart until they join again
@@ -27,10 +29,13 @@ export function addSocket(
     current.sockets.add(socketId);
     return false;
   }
+  const now = Date.now();
   room.set(userId, {
     sockets: new Set([socketId]),
     state: "focusing",
     subject,
+    joinedAt: now,
+    checkpointAt: now,
   });
   return true;
 }
@@ -41,15 +46,19 @@ export function removeUser(roomId: string, userId: string) {
   if (room?.size === 0) rooms.delete(roomId);
 }
 
-// Returns true when the user has no socket left in the room
+// Returns the entry only when the user has no socket left in the room
 export function removeSocket(roomId: string, userId: string, socketId: string) {
   const presence = getPresence(roomId, userId);
   if (!presence?.sockets.delete(socketId) || presence.sockets.size > 0) {
-    return false;
+    return undefined;
   }
   removeUser(roomId, userId);
-  return true;
+  return presence;
 }
+
+export const listPresence = (roomId: string) => [...(rooms.get(roomId) ?? [])];
+
+export const presentRoomIds = () => [...rooms.keys()];
 
 export const clearRoom = (roomId: string) => {
   rooms.delete(roomId);

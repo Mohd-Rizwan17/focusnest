@@ -3,6 +3,7 @@ import { resolveTimer } from "../services/timer.service";
 import { logger } from "../utils/logger";
 import { endsAt, type TimerState } from "../utils/timer";
 import { emitToRoom } from "./io";
+import { flushRoom } from "./focus";
 
 const timeouts = new Map<string, NodeJS.Timeout>();
 
@@ -36,6 +37,9 @@ export async function syncTimer(roomId: string) {
   if (!result) {
     clearTimer(roomId);
     return null;
+  }
+  if (result.ended.some((change) => change.endedPhase === "focus")) {
+    await flushRoom(roomId, result.previous, true);
   }
   for (const change of result.ended) {
     emitToRoom(roomId, "timer-phase-ended", {

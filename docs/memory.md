@@ -228,6 +228,11 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 - api.md updated: disconnect sends presence-update, not member-left.
 - Server tests: 117. Next: Session model + focus time flush.
 
+### 2027-01-02 (focus sessions)
+- Session model. Focus time saved on timer actions, phase end, leave, disconnect, presence change and every 60s.
+- Streak update moved to the Stats step.
+- Server tests: 120. Next: synced timer UI (client).
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:
