@@ -233,6 +233,12 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 - Streak update moved to the Stats step.
 - Server tests: 120. Next: synced timer UI (client).
 
+### 2027-01-02 (timer UI)
+- socket.io-client, synced timer with owner controls, reconnect and live room updates.
+- VITE_SOCKET_URL needed locally and on Vercel. Client tests: 101.
+- Gap: "new code" does not emit room-updated, so members see the old code until reload.
+- Next: online/focus/break status in member list.
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:

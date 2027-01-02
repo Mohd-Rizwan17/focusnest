@@ -11,11 +11,13 @@ import JoinRequests from "../features/rooms/JoinRequests";
 import MemberList from "../features/rooms/MemberList";
 import NewCodeButton from "../features/rooms/NewCodeButton";
 import RoomSettings from "../features/rooms/RoomSettings";
+import TimerCard from "../features/timer/TimerCard";
+import { useRoomSocket } from "../features/timer/useRoomSocket";
 
 export default function Room() {
   const { roomId = "" } = useParams();
   const navigate = useNavigate();
-    const userId = useAppSelector((state) => state.auth.user?.id);
+  const userId = useAppSelector((state) => state.auth.user?.id);
   const [details, setDetails] = useState<RoomDetails | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [leaveError, setLeaveError] = useState<string | null>(null);
@@ -23,6 +25,12 @@ export default function Room() {
   const [leaving, setLeaving] = useState(false);
   const [copied, setCopied] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [exitMessage, setExitMessage] = useState<string | null>(null);
+
+  const live = useRoomSocket(roomId, {
+    onChange: () => setAttempt((current) => current + 1),
+    onExit: setExitMessage,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -38,6 +46,19 @@ export default function Room() {
     setLoadError(null);
     setAttempt((current) => current + 1);
   };
+
+  if (exitMessage) {
+    return (
+      <PageContainer>
+        <div className="flex flex-col items-start gap-3">
+          <Alert variant="error">{exitMessage}</Alert>
+          <Link to="/rooms" className="text-action underline">
+            Back to my rooms
+          </Link>
+        </div>
+      </PageContainer>
+    );
+  }
 
   if (loadError) {
     return (
@@ -99,8 +120,13 @@ export default function Room() {
       <h1 className="mt-2 text-2xl font-semibold">{room.name}</h1>
       <p className="mt-1 text-muted">
         {room.settings.focusMin} min focus, {room.settings.breakMin} min break.
-        The shared timer is coming soon.
       </p>
+
+      <TimerCard
+        {...live}
+        focusMin={room.settings.focusMin}
+        isOwner={userId === room.ownerId}
+      />
 
       <section className="mt-6 rounded-card border border-line bg-card p-4">
         <h2 className="font-semibold">Invite friends</h2>
