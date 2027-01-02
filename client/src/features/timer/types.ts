@@ -3,6 +3,7 @@ export interface Timer {
   phase: "focus" | "break";
   startedAt: number | null;
   durationMs: number | null;
+  remainingMs: number | null; // Set only while paused
   phaseTotalMs: number | null;
   cycle: number;
 }

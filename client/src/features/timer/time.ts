@@ -2,9 +2,9 @@ import type { Timer } from "./types";
 
 export function getRemainingMs(timer: Timer, now: number, focusMin: number) {
   if (timer.status === "idle") return focusMin * 60_000;
-  const duration = timer.durationMs ?? 0;
-  if (timer.status === "paused" || timer.startedAt === null) return duration;
-  return Math.max(0, timer.startedAt + duration - now);
+  if (timer.status === "paused") return timer.remainingMs ?? 0;
+  const endsAt = (timer.startedAt ?? 0) + (timer.durationMs ?? 0);
+  return Math.max(0, endsAt - now);
 }
 
 export function formatTime(ms: number) {

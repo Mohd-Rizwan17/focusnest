@@ -239,6 +239,11 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 - Gap: "new code" does not emit room-updated, so members see the old code until reload.
 - Next: online/focus/break status in member list.
 
+### 2027-01-02 (live fixes)
+- Paused timer reads remainingMs (was showing 00:00).
+- API goes through a Vercel rewrite so the refresh cookie is first-party.
+- Pending: confirm TRUST_PROXY, then remove the proxy check log.
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:
