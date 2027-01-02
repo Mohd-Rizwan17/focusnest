@@ -218,6 +218,11 @@ Naya entry sabse upar. Format: tareekh, kya hua, kya baaki, agla step.
 ### 01 Jan 2027
 - Socket.io timer (backend) done: token auth, join/leave room, owner timer controls, auto break, restore after restart, removed members are dropped. 114 server tests. Next: presence and focus sessions (backend), then timer UI.
 
+### 2027-01-02
+- Socket.io timer backend done (server-side phases, restore on boot).
+- Added missing timer unit tests. Server tests: 114.
+- Next: presence + focus sessions (backend).
+
 ## 9. Is file ko update kaise karein
 
 Har session ke end mein:
